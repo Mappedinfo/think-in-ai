@@ -203,6 +203,12 @@ description: >
 | 公平性定义与不可能性定理、偏差来源、可解释性、AI 伦理准则、奖励黑客与可纠正性、LLM 社会风险、环境成本、治理框架 | `references/ethics-fairness-safety.md` |
 | 自动化悖论、信任校准、人机互补、交互设计、生成式 AI 对生产力的影响、工作的未来、人机协作流程 | `references/human-ai-interaction.md` |
 
+## 知识底座：GIStudioNote
+
+判断背后要有知识。GIStudioNote 是同系列的知识花园，有更深的讲解（概念、推导、案例）——
+[Think in AI 专区](https://notes.gistudio.xyz/Think/think-in-ai) · [人工智能与 GeoAI](https://notes.gistudio.xyz/AI/index) · [大语言模型](https://notes.gistudio.xyz/AI/LLM/index) · [表征学习](https://notes.gistudio.xyz/AI/GenAI/Representation-Learning/index) · [深度学习](https://notes.gistudio.xyz/DL/index) · [强化学习](https://notes.gistudio.xyz/RL/index)。
+遇到「这个词到底指什么」「这个式子怎么来」时，去那里读更深一层的讲解。
+
 ## 维护：增删文献
 
 文献表不手改。增删走 `scripts/build_references.py`：`search` / `add`（三道闸：第一作者、年份、题目片段）→ `build`
