@@ -209,6 +209,8 @@ description: >
 [Think in AI 专区](https://notes.gistudio.xyz/think/think-in-ai) · [人工智能与 GeoAI](https://notes.gistudio.xyz/ai/index) · [大语言模型](https://notes.gistudio.xyz/ai/llm/index) · [表征学习](https://notes.gistudio.xyz/ai/genai/representation-learning/index) · [深度学习](https://notes.gistudio.xyz/dl/index) · [强化学习](https://notes.gistudio.xyz/rl/index)。
 遇到「这个词到底指什么」「这个式子怎么来」时，去那里读更深一层的讲解。
 
+注意：GIStudioNote 为个人维护的笔记，可能存在更新不及时、解释能力有限或错误；请谨慎使用，关键论点请回到原始文献自行求证。
+
 ## 维护：增删文献
 
 文献表不手改。增删走 `scripts/build_references.py`：`search` / `add`（三道闸：第一作者、年份、题目片段）→ `build`
