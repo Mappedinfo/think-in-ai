@@ -206,7 +206,7 @@ description: >
 ## 知识底座：GIStudioNote
 
 判断背后要有知识。GIStudioNote 是同系列的知识花园，有更深的讲解（概念、推导、案例）——
-[Think in AI 专区](https://notes.gistudio.xyz/Think/think-in-ai) · [人工智能与 GeoAI](https://notes.gistudio.xyz/AI/index) · [大语言模型](https://notes.gistudio.xyz/AI/LLM/index) · [表征学习](https://notes.gistudio.xyz/AI/GenAI/Representation-Learning/index) · [深度学习](https://notes.gistudio.xyz/DL/index) · [强化学习](https://notes.gistudio.xyz/RL/index)。
+[Think in AI 专区](https://notes.gistudio.xyz/think/think-in-ai) · [人工智能与 GeoAI](https://notes.gistudio.xyz/ai/index) · [大语言模型](https://notes.gistudio.xyz/ai/llm/index) · [表征学习](https://notes.gistudio.xyz/ai/genai/representation-learning/index) · [深度学习](https://notes.gistudio.xyz/dl/index) · [强化学习](https://notes.gistudio.xyz/rl/index)。
 遇到「这个词到底指什么」「这个式子怎么来」时，去那里读更深一层的讲解。
 
 ## 维护：增删文献
