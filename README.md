@@ -5,6 +5,8 @@
 用机器学习、深度学习、大模型（LLM）、强化学习领域的经典理论、学科常识、共识与争议，给出观点、建议和常见做法——
 每条有文献依据的判断都带 APA 第 7 版引用，文末列参考文献。只转述文献，不放原文全文。
 
+> 在线预览：<https://mappedinfo.github.io/think-series/think-in-ai/> · 系列站：<https://mappedinfo.github.io/think-series/>
+
 ## 内容
 
 | 文件 | 说明 |
