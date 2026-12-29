@@ -8070,6 +8070,354 @@
       "caveat": "效果依赖目标任务与数据量，秩很低时能力有限；要点据通识，未核全文。",
       "cite_year": "2021",
       "year_label": "2021"
+    },
+    {
+      "id": "10.1038/nature14541",
+      "kind": "doi",
+      "theme": "研究范式综述",
+      "meta": {
+        "registry": "crossref",
+        "type": "journal-article",
+        "title": "Probabilistic machine learning and artificial intelligence",
+        "container": "Nature",
+        "authors": [
+          {
+            "given": "Zoubin",
+            "family": "Ghahramani",
+            "sequence": "first",
+            "affiliation": [],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          }
+        ],
+        "editors": [],
+        "year": 2015,
+        "volume": "521",
+        "issue": "7553",
+        "page": "452-459",
+        "publisher": "Springer Science and Business Media LLC",
+        "isbn": "",
+        "edition": "",
+        "doi": "10.1038/nature14541"
+      },
+      "note": "把概率建模与贝叶斯推断（概率图模型、近似推断等）作为机器学习的统一视角，主张对不确定性的显式推理与数据高效学习是通向更通用智能的关键；综述覆盖概率机器学习的主要方法与 AI 应用。",
+      "caveat": "2015 年的综述，未涵盖此后大规模深度网络与语言模型；其中对概率方法通用性的强调是作者立场，与深度学习强经验主义路线仍有张力。要点据摘要与通识，未核全文。"
+    },
+    {
+      "id": "10.1145/3641289",
+      "kind": "doi",
+      "theme": "研究范式综述",
+      "meta": {
+        "registry": "crossref",
+        "type": "journal-article",
+        "title": "A Survey on Evaluation of Large Language Models",
+        "container": "ACM Transactions on Intelligent Systems and Technology",
+        "authors": [
+          {
+            "ORCID": "https://orcid.org/0000-0001-7178-6088",
+            "authenticated-orcid": false,
+            "given": "Yupeng",
+            "family": "Chang",
+            "sequence": "first",
+            "affiliation": [
+              {
+                "name": "School of Artificial Intelligence, Jilin University, Changchun, China"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "ORCID": "https://orcid.org/0009-0001-5904-5313",
+            "authenticated-orcid": false,
+            "given": "Xu",
+            "family": "Wang",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "School of Artificial Intelligence, Jilin University, Changchun, China"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "ORCID": "https://orcid.org/0000-0002-4833-0880",
+            "authenticated-orcid": false,
+            "given": "Jindong",
+            "family": "Wang",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Microsoft Research Asia, Beijing, China"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "ORCID": "https://orcid.org/0000-0001-6289-5872",
+            "authenticated-orcid": false,
+            "given": "Yuan",
+            "family": "Wu",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "School of Artificial Intelligence, Jilin University, Changchun, China"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "ORCID": "https://orcid.org/0000-0003-0667-7349",
+            "authenticated-orcid": false,
+            "given": "Linyi",
+            "family": "Yang",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Westlake University, Hangzhou, Hangzhou, China"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "ORCID": "https://orcid.org/0009-0002-6220-1476",
+            "authenticated-orcid": false,
+            "given": "Kaijie",
+            "family": "Zhu",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Institute of Automation, Chinese Academy of Sciences, Beijing, China"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "ORCID": "https://orcid.org/0000-0002-1960-4803",
+            "authenticated-orcid": false,
+            "given": "Hao",
+            "family": "Chen",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Carnegie Mellon University, Pittsburgh, USA"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "ORCID": "https://orcid.org/0000-0003-2710-1613",
+            "authenticated-orcid": false,
+            "given": "Xiaoyuan",
+            "family": "Yi",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Microsoft Research Asia, Beijing, China"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "ORCID": "https://orcid.org/0000-0002-3023-8082",
+            "authenticated-orcid": false,
+            "given": "Cunxiang",
+            "family": "Wang",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Westlake University, Hangzhou, China"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "ORCID": "https://orcid.org/0009-0007-9969-8259",
+            "authenticated-orcid": false,
+            "given": "Yidong",
+            "family": "Wang",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Peking University, Beijing, China"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "ORCID": "https://orcid.org/0000-0002-9331-4716",
+            "authenticated-orcid": false,
+            "given": "Wei",
+            "family": "Ye",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Peking University, Beijing, China"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "ORCID": "https://orcid.org/0000-0002-5214-2268",
+            "authenticated-orcid": false,
+            "given": "Yue",
+            "family": "Zhang",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Westlake University, Hangzhou, China"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "ORCID": "https://orcid.org/0000-0003-2697-8093",
+            "authenticated-orcid": false,
+            "given": "Yi",
+            "family": "Chang",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "School of Artificial Intelligence, Jilin University, Changchun, China"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "ORCID": "https://orcid.org/0000-0002-3491-5968",
+            "authenticated-orcid": false,
+            "given": "Philip S.",
+            "family": "Yu",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "University of Illinois at Chicago, Chicago, USA"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "ORCID": "https://orcid.org/0000-0001-5059-8360",
+            "authenticated-orcid": false,
+            "given": "Qiang",
+            "family": "Yang",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Hong Kong University of Science and Technology, Kowloon, China"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "ORCID": "https://orcid.org/0000-0002-8608-8482",
+            "authenticated-orcid": false,
+            "given": "Xing",
+            "family": "Xie",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Microsoft Research Asia, Beijing, China"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          }
+        ],
+        "editors": [],
+        "year": 2024,
+        "volume": "15",
+        "issue": "3",
+        "page": "1-45",
+        "publisher": "Association for Computing Machinery (ACM)",
+        "isbn": "",
+        "edition": "",
+        "doi": "10.1145/3641289"
+      },
+      "note": "系统综述大语言模型的评测：按“评什么、在哪评、怎么评”梳理任务、基准与指标（含准确率、生成质量、人工与 LLM 裁判、伦理与安全等），主张把评测当作独立学科并警惕静态基准的局限。",
+      "caveat": "综述覆盖 2024 年之前的公开基准与评测方法；具体榜单、分数与污染状况变化很快，应引用其分类框架而非具体排名或数字。要点据摘要与通识，未核全文。"
     }
   ]
 }

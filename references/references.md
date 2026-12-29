@@ -2,7 +2,7 @@
 
 > 本文件由 `scripts/build_references.py build` 从 `sources.json` 生成，请勿手改——增删文献改 `sources.json` 后重新 build。
 > 每条的作者、年份、卷期页与 DOI 取自 Crossref / DataCite 的注册记录；HTML 注释里是 DOI 或手工条目编号。
-> 共 103 条。
+> 共 105 条。
 
 Agarwal, R., Schwarzer, M., Castro, P. S., Courville, A., & Bellemare, M. G. (2021). *Deep reinforcement learning at the edge of the statistical precipice* (arXiv:2108.13264). arXiv. https://doi.org/10.48550/arXiv.2108.13264
 <!-- 10.48550/arXiv.2108.13264 -->
@@ -55,6 +55,9 @@ Brown, T. B., Mann, B., Ryder, N., Subbiah, M., Kaplan, J., Dhariwal, P., Neelak
 Buolamwini, J., & Gebru, T. (2018). Gender shades: Intersectional accuracy disparities in commercial gender classification. In S. A. Friedler & C. Wilson (Eds.), *Proceedings of the 1st Conference on Fairness, Accountability and Transparency* (Vol. 81, pp. 77–91). PMLR. https://proceedings.mlr.press/v81/buolamwini18a.html
 <!-- buolamwini-2018-gender-shades -->
 
+Chang, Y., Wang, X., Wang, J., Wu, Y., Yang, L., Zhu, K., Chen, H., Yi, X., Wang, C., Wang, Y., Ye, W., Zhang, Y., Chang, Y., Yu, P. S., Yang, Q., & Xie, X. (2024). A survey on evaluation of large language models. *ACM Transactions on Intelligent Systems and Technology*, *15*(3), 1–45. https://doi.org/10.1145/3641289
+<!-- 10.1145/3641289 -->
+
 Chouldechova, A. (2017). Fair prediction with disparate impact: A study of bias in recidivism prediction instruments. *Big Data*, *5*(2), 153–163. https://doi.org/10.1089/big.2016.0047
 <!-- 10.1089/big.2016.0047 -->
 
@@ -90,6 +93,9 @@ Geirhos, R., Jacobsen, J.-H., Michaelis, C., Zemel, R., Brendel, W., Bethge, M.,
 
 Geman, S., Bienenstock, E., & Doursat, R. (1992). Neural networks and the bias/variance dilemma. *Neural Computation*, *4*(1), 1–58. https://doi.org/10.1162/neco.1992.4.1.1
 <!-- 10.1162/neco.1992.4.1.1 -->
+
+Ghahramani, Z. (2015). Probabilistic machine learning and artificial intelligence. *Nature*, *521*(7553), 452–459. https://doi.org/10.1038/nature14541
+<!-- 10.1038/nature14541 -->
 
 Goodfellow, I., Bengio, Y., & Courville, A. (2016). *Deep learning*. The MIT Press.
 <!-- goodfellow-2016-deep-learning -->

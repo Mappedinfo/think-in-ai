@@ -60,6 +60,22 @@ description: >
    悖论：自动化越高，人越难在接管的时刻胜任 (Bainbridge, 1983)，所以目标是信任校准而不是最大信任
    (Lee & See, 2004)。
 
+## 研究范式与学科地图
+
+先看这张图定位问题，再按路由表读对应的主题文件。
+
+| 维度 | 速览 |
+|---|---|
+| 主导范式 | 深度学习与基础模型主导：广谱预训练 + 适配 (Bommasani et al., 2021)；符号主义退到验证器与工具层 (Kambhampati et al., 2024)，概率建模与强化学习作为方法来源并存 (Ghahramani, 2015; Sutton & Barto, 2018)。 |
+| 研究框架 | 经验比较与基准驱动是日常；理论上靠 PAC (Valiant, 1984)、没有免费午餐 (Wolpert, 1996)、偏差—方差与双下降 (Geman et al., 1992; Belkin et al., 2019)、缩放律 (Kaplan et al., 2020; Hoffmann et al., 2022)。 |
+| 典型流程 | 问题与假设 → 数据划分 → 强基线与调参预算 → 训练 → 验证/测试 → 消融与误差分析 → 报告与复现 (Pineau et al., 2021; Kapoor & Narayanan, 2023)。 |
+| 常用数据 | ImageNet (Deng et al., 2009)、GLUE (Wang et al., 2018)、MMLU (Chang et al., 2024)、偏好对战 (Zheng et al., 2023)、领域审计数据 (Buolamwini & Gebru, 2018) 与交互环境 (Mnih et al., 2015)。 |
+| 常用方法 | 强基线（正则化线性模型、树集成）(Hastie et al., 2009; Breiman, 2001a)、预训练 + 微调 (Devlin et al., 2019; Brown et al., 2020)、RLHF (Ouyang et al., 2022)、检索与工具调用 (Lewis et al., 2020; Yao et al., 2022)。 |
+| 数据处理 | 先划分后预处理、去重与分组、清洗标签噪声、tokenization、归一化、增强、污染检查、数据文档化 (Kapoor & Narayanan, 2023; Sainz et al., 2023; Gebru et al., 2021)。 |
+| 评价指标 | 分类（accuracy/F1/AUC）、语言建模（perplexity）、生成（BLEU/ROUGE/pass@k）、偏好（win rate）、校准、鲁棒性/OOD、效率、公平/安全；指标会被优化博弈 (Schaeffer et al., 2023; Zheng et al., 2023; Amodei et al., 2016)。 |
+
+展开见 `references/research-paradigms.md`，详细解析见 GIStudioNote [research-map-ai 页](https://notes.gistudio.xyz/think/research-map-ai)。
+
 ## 核心概念速查
 
 | 概念 / 理论 | 一句话主张 | 出处 | 回答哪类问题时用它 |
@@ -194,6 +210,7 @@ description: >
 
 | 用户问的是… | 读 |
 |---|---|
+| 这个学科的范式、框架、流程、常用数据/方法/处理/指标 | `references/research-paradigms.md` |
 | 什么算智能、AI 能不能做 X、图灵测试与中文房间、符号主义与联结主义、具身智能、AI 寒冬、基础模型算不算范式转移、AI 的未来与预测 | `references/history-and-philosophy.md` |
 | 模型为什么在训练集之外不行、过拟合与欠拟合、归纳偏置、偏差-方差与双下降、捷径学习、分布偏移、数据质量与数量、超参搜索、基线与学习曲线、误差分析 | `references/learning-and-generalization.md` |
 | 选什么架构（MLP / CNN / RNN / Transformer）、残差与归一化、生成模型（GAN / VAE / 扩散）、规模律与计算最优训练、迁移学习 | `references/deep-learning-and-scaling.md` |
