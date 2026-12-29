@@ -1,151 +1,104 @@
-# 大语言模型：能做什么、不能做什么、怎么用
+# Large language models: what they can do, what they cannot, and how to use them
 
-回答"要不要上大模型""该提示、微调还是上 RAG""思维链到底有没有用""为什么它一本正经地胡说""上下文窗口
-够不够大""能不能让它当 agent""评测大模型的分数可信吗"这类问题。用户在用 LLM 做产品、选模型、设计提示与
-检索、决定要不要微调时读。架构与训练预算见 `deep-learning-and-scaling.md`，评测的统计方法见
-`evaluation-and-reproducibility.md`，RLHF 的强化学习细节见 `rl-and-decision-making.md`。
+Answers questions such as “Should we adopt an LLM?”, “Prompt, fine-tune, or add RAG?”, “Does chain-of-thought actually help?”, “Why does it confidently make things up?”, “Is the context window big enough?”, “Can I make it an agent?”, and “Can I trust LLM benchmark scores?” Read it when the user is building an LLM product, choosing a model, designing prompts and retrieval, or deciding whether to fine-tune. For architecture and training budgets see `deep-learning-and-scaling.md`; for statistical methods in evaluation see `evaluation-and-reproducibility.md`; for the RL details of RLHF see `rl-and-decision-making.md`.
 
-## 核心观点
+## Core claims
 
-1. **大模型的能力主要来自预训练，指令微调与 RLHF 主要改变行为。** "通用预训练 + 下游任务微调"在理解类
-   任务上普遍有效 (Devlin et al., 2019)。Ouyang et al. (2022) 发现只扩大预训练规模不会让模型自然对齐
-   用户意图；监督微调加 RLHF 之后，参数小两个数量级的模型在人类偏好评上胜过 1750 亿参数的 GPT-3。
-   推论：对齐管的是"听不听话、说得好不好"，不是"知不知道"，RLHF 不是往模型里灌知识的方法。边界：
-   有对齐税——某些公开基准分数会下降；对齐受标注规范与标注员群体代表性限制。
+1. **LLM capability comes mainly from pretraining; instruction tuning and RLHF mainly change behavior.** “General pretraining + downstream fine-tuning” is broadly effective on understanding tasks (Devlin et al., 2019). Ouyang et al. (2022) found that scaling pretraining alone does not make models naturally aligned with user intent; after supervised fine-tuning plus RLHF, a model two orders of magnitude smaller beat the 175-billion-parameter GPT-3 on human preference ratings. Implication: alignment governs “obedience and good manners,” not “whether it knows”; RLHF is not a way to pour knowledge into a model. Boundary: there is an alignment tax—some public benchmark scores drop; alignment is limited by annotation guidelines and the representativeness of the annotator pool.
 
-2. **上下文学习是真实的，但它对提示格式、示例选择与顺序高度敏感。** Brown et al. (2020) 展示 1750 亿
-   参数的自回归模型只凭提示里的任务描述与少量示例，不更新参数就能做多种下游任务。边界：格式、示例、
-   顺序一变表现就变；多步算术、事实核查与真实世界推理上仍频繁出错。所以提示是实验设计的一部分，不是
-   文案。
+2. **In-context learning is real, but highly sensitive to prompt format, example choice, and order.** Brown et al. (2020) showed that a 175-billion-parameter autoregressive model can perform many downstream tasks from a task description and a few examples in the prompt, without updating parameters. Boundary: change the format, examples, or order and performance changes; it still frequently errs on multi-step arithmetic, fact-checking, and real-world reasoning. So prompting is part of experimental design, not copywriting.
 
-3. **语言流畅不等于推理：形式语言能力强，功能语言能力弱，自主规划不可靠。** 只在文本形式上训练学不到
-   交际意义 (Bender & Koller, 2020)；认知科学的区分是形式语言能力与功能语言能力可以分离
-   (Mahowald et al., 2024)；纯自回归模型既不能在复杂约束下自主生成可靠规划，也不能可靠地自验证
-   (Kambhampati et al., 2024)。回答"它理解吗""能不能替人做规划"：看任务上的表现，不看流畅度；要规划
-   就配外部验证器。
+3. **Fluency is not reasoning: formal linguistic competence is strong, functional linguistic competence weak, and autonomous planning unreliable.** Training only on textual form cannot learn communicative meaning (Bender & Koller, 2020); the cognitive-science distinction is that formal and functional linguistic competence can dissociate (Mahowald et al., 2024); pure autoregressive models can neither autonomously generate reliable plans under complex constraints nor reliably self-verify (Kambhampati et al., 2024). To answer “does it understand?” or “can it plan for people?”: look at task performance, not fluency; if you need planning, add an external verifier.
 
-4. **思维链的收益随规模出现，而且写出来的推理不保证是模型真实的计算过程。** Wei et al. (2022a) 证明在
-   少样本提示里加入中间推理步骤，能显著提升足够大的模型在算术、常识与符号推理上的表现，收益主要随
-   模型规模增大而显现。边界：小模型上往往无效甚至更差；自然语言推理文本与内部计算未必因果一致（忠实
-   性问题）。所以思维链是便宜的第一步，不是正确性的保证。
+4. **Chain-of-thought gains emerge with scale, and written reasoning is not guaranteed to be the model's actual computation.** Wei et al. (2022a) showed that adding intermediate reasoning steps to few-shot prompts markedly improves sufficiently large models on arithmetic, common sense, and symbolic reasoning, with gains appearing mainly as model size grows. Boundary: on small models it is often ineffective or worse; natural-language reasoning text and internal computation need not be causally consistent (the faithfulness problem). So chain-of-thought is a cheap first step, not a guarantee of correctness.
 
-5. **"涌现"两派都要给：工程门槛是真的，不可预测的质变证据不足。** 小模型上接近随机、跨过规模阈值后
-   跃升的涌现能力 (Wei et al., 2022b)，后来被指出很大程度是精确匹配这类不连续指标造成的假象，换连续
-   指标后提升通常平滑且可预测 (Schaeffer et al., 2023)。换模型时看到分数暴涨，先换尺子再看。
+5. **Give both sides on “emergence”: the engineering threshold is real, the evidence for unpredictable qualitative change is insufficient.** Emergent abilities that are near-random in small models and jump after crossing a scale threshold (Wei et al., 2022b) were later shown to be largely an artifact of discontinuous metrics such as exact match; with continuous metrics, gains are usually smooth and predictable (Schaeffer et al., 2023). When switching models and seeing a score jump, change the ruler before interpreting.
 
-6. **幻觉是机制性的：训练目标是"像下一句"，不是"对"。** Ji et al. (2023) 区分与源内容矛盾的内在幻觉
-   与无法由源内容验证的外在幻觉，成因包括数据噪声、最大似然训练目标与解码随机性。推论：没有一键消除，
-   也没有统一可靠的自动检测；能做的是按错误代价设计核验环节，别信任何"已消除幻觉"的说法。
+6. **Hallucination is mechanistic: the training objective is “like the next sentence,” not “true.”** Ji et al. (2023) distinguish intrinsic hallucination, contradicting the source content, from extrinsic hallucination, unverifiable from the source; causes include data noise, the maximum-likelihood training objective, and decoding randomness. Implication: there is no one-click elimination, and no unified reliable automatic detection; what you can do is design verification steps according to the cost of errors, and disbelieve any claim of “hallucination eliminated.”
 
-7. **上下文窗口的标称长度不等于有效长度：信息放两端。** Liu et al. (2024) 在多文档问答与键值检索上发现
-   模型对长上下文的利用呈 U 型曲线：开头和结尾的信息用得最好，中部的关键信息显著退化，专门训练的长
-   上下文模型亦然。注意力开销还随长度二次增长 (Vaswani et al., 2017)。所以检索片段要筛选、排序、放
-   两端，不是堆进去。
+7. **A context window's nominal length is not its effective length: information goes at both ends.** Liu et al. (2024), on multi-document QA and key–value retrieval, found a U-shaped curve in models' use of long contexts: information at the beginning and end is used best, while key information in the middle degrades markedly, even for long-context models trained for the purpose. Attention cost also grows quadratically with length (Vaswani et al., 2017). So retrieved passages should be filtered, ranked, and placed at both ends, not piled in.
 
-8. **RAG 把知识从参数挪到可更新的外部存储，但瓶颈在检索。** Lewis et al. (2020) 把参数化记忆与外部
-   稠密索引的非参数化记忆端到端结合，提升知识密集任务的事实性，并支持知识库的直接更新与溯源。边界：
-   效果受制于检索召回率、文档切分质量与上下文整合能力；检索回无关或冲突文档时，模型仍可能忽视证据、
-   继续幻觉。
+8. **RAG moves knowledge from parameters to updatable external storage, but the bottleneck is retrieval.** Lewis et al. (2020) combine parametric memory end to end with a nonparametric memory of an external dense index, improving factuality on knowledge-intensive tasks and supporting direct knowledge-base updates and provenance. Boundary: effectiveness is constrained by retrieval recall, document chunking quality, and context integration; when retrieved documents are irrelevant or conflicting, the model may still ignore evidence and keep hallucinating.
 
-9. **Agent 的正确形态是"生成 + 外部验证"，不是"自主规划"。** Yao et al. (2022) 的 ReAct 让推理轨迹与
-   工具调用、观察反馈交错生成，模型能动态获取外部事实、修正错误；Kambhampati et al. (2024) 的
-   LLM-Modulo 让大模型当候选方案生成器、外部验证器把关。边界：多轮循环放大错误累积、延迟与 token
-   成本，没有可靠验证器或工具接口不稳时容易死循环或错误操作。
+9. **The right form of an agent is “generation + external verification,” not “autonomous planning.”** ReAct from Yao et al. (2022) interleaves reasoning traces with tool calls and observations, letting the model dynamically fetch external facts and correct errors; LLM-Modulo from Kambhampati et al. (2024) makes the LLM a candidate generator and an external verifier the gatekeeper. Boundary: multi-turn loops amplify error accumulation, latency, and token cost; without a reliable verifier or with an unstable tool interface, they easily loop forever or take wrong actions.
 
-## 给建议时怎么用
+## How to use this when giving advice
 
-**何时用 LLM、何时不该用**
-- 先判断任务在不在模型能力之内：表面难度不预示能否胜任，能力前沿是锯齿状的 (Dell'Acqua et al., 2023)。
-- 知识密集、要溯源 → RAG (Lewis et al., 2020)；要外部事实与多步交互 → 工具调用 (Yao et al., 2022)；
-  要严格约束 → 外部验证器把关 (Kambhampati et al., 2024)。
-- 【经验】不该用：错误代价高又无法独立核验的自动决策；需要精确约束满足却写不出验证器的规划；模型
-  几乎没见过、又不做检索的领域知识。
-- 人机协作的目标是恰当依赖，不是最大信任 (Lee & See, 2004)；细节见 `human-ai-interaction.md`。
+**When to use an LLM, when not to**
+- First judge whether the task is within the model's capability: surface difficulty does not predict competence, and the capability frontier is jagged (Dell'Acqua et al., 2023).
+- Knowledge-intensive, needs provenance → RAG (Lewis et al., 2020); needs external facts and multi-step interaction → tool calling (Yao et al., 2022); needs strict constraints → external verifier as gatekeeper (Kambhampati et al., 2024).
+- [Experience] Do not use for: automated decisions with high error cost and no independent verification; planning that requires exact constraint satisfaction but for which you cannot write a verifier; domain knowledge the model has barely seen and for which you do no retrieval.
+- The goal of human–AI collaboration is appropriate reliance, not maximum trust (Lee & See, 2004); details in `human-ai-interaction.md`.
 
-**提示与上下文学习**
-- 给任务描述加少量示例；把示例顺序与格式当作实验变量来测，不是写一次就定 (Brown et al., 2020)。
-- 关键信息放上下文两端；检索片段先筛选、排序再放进提示 (Liu et al., 2024)。
-- 需要多步推理时加思维链，但只对足够大的模型期待收益，并用外部检查核对答案 (Wei et al., 2022a)。
+**Prompting and in-context learning**
+- Add a few examples to the task description; treat example order and format as experimental variables to test, not write-once settings (Brown et al., 2020).
+- Put key information at both ends of the context; filter and rank retrieved passages before putting them in the prompt (Liu et al., 2024).
+- Add chain-of-thought for multi-step reasoning, but expect gains only from sufficiently large models, and check answers with external verification (Wei et al., 2022a).
 
-**降幻觉**
-- 知识密集任务用 RAG 给证据，并保留来源以便溯源 (Lewis et al., 2020)；RAG 降低幻觉，不消除幻觉。
-- 按错误代价设计核验：高风险输出必须有独立的事实核验，不依赖模型自检 (Kambhampati et al., 2024;
-  Ji et al., 2023)。
-- 不信单一检测器，也别宣称"消除了幻觉" (Ji et al., 2023)。
+**Reducing hallucination**
+- Use RAG to provide evidence for knowledge-intensive tasks and keep sources for provenance (Lewis et al., 2020); RAG reduces hallucination, it does not eliminate it.
+- Design verification by error cost: high-stakes outputs must have independent fact verification, not rely on model self-checks (Kambhampati et al., 2024; Ji et al., 2023).
+- Do not trust a single detector, and do not claim “hallucination eliminated” (Ji et al., 2023).
 
-**何时微调**
-- 【经验】顺序是：提示与少样本示例 → RAG → 微调。知识要更新用 RAG；行为要稳定（输出格式、语气、
-  拒绝策略）才考虑微调。
-- 要行为可控：先做监督微调 (SFT)；SFT 之后仍系统性达不到语气、安全或偏好目标，且有可靠的偏好数据时，
-  再上奖励模型 / RLHF (Ouyang et al., 2022)。注意对齐税与标注员偏差，策略还会钻奖励模型的空子
-  (Christiano et al., 2017)。
-- 参数高效微调是常见做法：LoRA 冻结预训练权重、只训练低秩的权重更新，显存和存储开销小得多，
-  推理不增加延迟 (Hu et al., 2021)。
-- 领域语料充足而通用模型完全覆盖不了时，才考虑继续预训练【经验】。
+**When to fine-tune**
+- [Experience] The order is: prompting with few-shot examples → RAG → fine-tuning. To update knowledge use RAG; only consider fine-tuning to stabilize behavior (output format, tone, refusal policy).
+- To control behavior: start with supervised fine-tuning (SFT); if after SFT the model still systematically misses tone, safety, or preference targets, and reliable preference data exist, then add a reward model / RLHF (Ouyang et al., 2022). Mind the alignment tax and annotator bias; policies also exploit loopholes in the reward model (Christiano et al., 2017).
+- Parameter-efficient fine-tuning is common practice: LoRA freezes the pretrained weights and trains only low-rank weight updates, with much lower memory and storage cost and no added inference latency (Hu et al., 2021).
+- Only consider continued pretraining when domain corpora are plentiful and the general model cannot cover them at all [Experience].
 
-**工具使用与 agent**
-- 用 ReAct 式交错：先想、再调工具、看观察、再想 (Yao et al., 2022)；限制步数、让动作可回滚【经验】。
-- 把"生成"和"验证"分开：验证器越可靠，agent 越能放开手脚 (Kambhampati et al., 2024)；写不出可靠
-  验证器的开放任务，别做自主 agent【经验】。
-- 副作用与奖励黑客见 `ethics-fairness-safety.md`。
+**Tool use and agents**
+- Use ReAct-style interleaving: think, call a tool, see the observation, think again (Yao et al., 2022); limit the number of steps and make actions rollback-able [Experience].
+- Separate “generation” from “verification”: the more reliable the verifier, the more freedom the agent can have (Kambhampati et al., 2024); for open tasks where you cannot write a reliable verifier, do not build an autonomous agent [Experience].
+- For side effects and reward hacking see `ethics-fairness-safety.md`.
 
-**评测 LLM 的坑**
-- 先查污染：公开基准可能已在预训练语料里 (Sainz et al., 2023)；尽量用私有或动态测试集。
-- 用 LLM 当裁判前先测它的偏差：位置、冗长、自我偏好 (Zheng et al., 2023)；数学与推理评判力有限。
-- 别只看静态榜单：单一汇总均分很快饱和、被统计捷径刷分 (Wang et al., 2018)。
-- 看规模曲线时换连续指标，"突然会了"可能是不连续度量的假象 (Schaeffer et al., 2023)。
-- 统计功效、方差与可复现性见 `evaluation-and-reproducibility.md`。
+**Pitfalls in evaluating LLMs**
+- Check contamination first: public benchmarks may already be in the pretraining corpus (Sainz et al., 2023); use private or dynamic test sets where possible.
+- Before using an LLM as a judge, test its biases: position, verbosity, self-preference (Zheng et al., 2023); its judgment on math and reasoning is limited.
+- Do not look only at static leaderboards: a single aggregate average saturates quickly and is gamed by statistical shortcuts (Wang et al., 2018).
+- When looking at scaling curves, switch to continuous metrics; “it suddenly can” may be an artifact of a discontinuous measure (Schaeffer et al., 2023).
+- For statistical power, variance, and reproducibility see `evaluation-and-reproducibility.md`.
 
-## 常见误区
+## Common misconceptions
 
-| 常见说法 | 学科内怎么看 | 依据 |
+| Common claim | What the discipline says | Basis |
 |---|---|---|
-| 模型说话流利，所以它理解了 | 形式不等于意义；形式语言能力不等于功能语言能力 | (Bender & Koller, 2020; Mahowald et al., 2024) |
-| 写出了思维链，那就是模型的推理过程 | 不保证忠实；小模型上往往无效甚至更差 | (Wei et al., 2022a) |
-| 做了 RLHF，模型就对齐了 | 有对齐税；受标注员群体限制；奖励模型会被钻 | (Ouyang et al., 2022; Christiano et al., 2017) |
-| 上下文窗口够大，整个知识库塞进去就行 | 利用呈 U 型；标称长度不等于有效长度 | (Liu et al., 2024) |
-| 上了 RAG 就没有幻觉了 | 瓶颈在检索召回与上下文整合；返回冲突文档时仍会幻觉 | (Lewis et al., 2020) |
-| 加了思维链，小模型也能推理 | 收益主要随规模出现 | (Wei et al., 2022a) |
-| 大模型能自主规划、自我检查 | 纯自回归模型两者都不可靠；要外部验证器 | (Kambhampati et al., 2024) |
-| 换个大模型分数暴涨，说明能力质变 | 很大程度可能是不连续度量的假象 | (Wei et al., 2022b; Schaeffer et al., 2023) |
-| LLM 裁判可以当真值 | 位置、冗长、自我偏好偏置；推理评判力有限 | (Zheng et al., 2023) |
-| 公开基准高分等于真实能力 | 训练语料污染；榜单饱和 | (Sainz et al., 2023; Wang et al., 2018) |
-| 微调能把新知识灌进模型 | 【经验】更新知识用检索更可控；微调的长项是改行为，不是灌事实 | 【经验】 |
+| The model speaks fluently, so it understands | Form is not meaning; formal linguistic competence is not functional linguistic competence | (Bender & Koller, 2020; Mahowald et al., 2024) |
+| It wrote a chain of thought, so that is the model's reasoning process | Not guaranteed faithful; on small models often ineffective or worse | (Wei et al., 2022a) |
+| We did RLHF, so the model is aligned | Alignment tax; limited by the annotator pool; reward models get gamed | (Ouyang et al., 2022; Christiano et al., 2017) |
+| The context window is big enough, just stuff the whole knowledge base in | Utilization is U-shaped; nominal length is not effective length | (Liu et al., 2024) |
+| With RAG there is no hallucination | Bottleneck is retrieval recall and context integration; still hallucinates when conflicting documents are returned | (Lewis et al., 2020) |
+| Add chain-of-thought and small models can reason too | Gains appear mainly with scale | (Wei et al., 2022a) |
+| Large models can plan autonomously and check themselves | Pure autoregressive models are unreliable at both; need an external verifier | (Kambhampati et al., 2024) |
+| Switch to a bigger model and the score jumps—a qualitative leap in capability | Largely possibly an artifact of discontinuous metrics | (Wei et al., 2022b; Schaeffer et al., 2023) |
+| LLM judges can be treated as ground truth | Position, verbosity, self-preference biases; limited judgment on reasoning | (Zheng et al., 2023) |
+| High scores on public benchmarks equal real capability | Training-corpus contamination; leaderboard saturation | (Sainz et al., 2023; Wang et al., 2018) |
+| Fine-tuning can pour new knowledge into the model | [Experience] Updating knowledge via retrieval is more controllable; fine-tuning excels at changing behavior, not injecting facts | [Experience] |
 
-## 争议与前沿
+## Disputes and frontier
 
-- **LLM 有没有"理解"**：Bender & Koller (2020) 论证纯文本训练学不到交际意义；边界是这不否认纯文本
-  模型作为实用语言接口的工程价值。Mahowald et al. (2024) 的区分更可操作：形式与功能可分离，而带工具、
-  多模态接地、搜索验证的复合系统可能缩小差距——引用时要指明评测的是纯语言模型还是复合系统。
-- **思维链的忠实性**（前沿，初步）：写出来的推理与内部计算未必一致 (Wei et al., 2022a)；拿思维链当
-  可解释性证据要谨慎。
-- **涌现是不是假象**：Wei et al. (2022b) 与 Schaeffer et al. (2023) 两派都要给（见核心观点第 5 条）。
-- **对齐到谁**：RLHF 学的是标注员群体的偏好，受标注规范与群体代表性限制 (Ouyang et al., 2022)；成对
-  偏好还有噪声与非传递性 (Christiano et al., 2017)。这是价值问题，文献只能给权衡。
-- **评测范式**：静态公开基准与动态、私有测试集及可审计的污染度量之间的取舍 (Sainz et al., 2023)；LLM
-  裁判与人类的一致度依赖任务与提示 (Zheng et al., 2023)。方法见 `evaluation-and-reproducibility.md`。
+- **Do LLMs “understand”**: Bender & Koller (2020) argue text-only training cannot learn communicative meaning; the boundary is that this does not deny the engineering value of text-only models as practical language interfaces. The distinction of Mahowald et al. (2024) is more operational: formal and functional competence can dissociate, and composite systems with tools, multimodal grounding, and search verification may narrow the gap—when citing, specify whether a pure language model or a composite system is evaluated.
+- **Faithfulness of chain-of-thought** (frontier, preliminary): written reasoning need not match internal computation (Wei et al., 2022a); be cautious about using chain-of-thought as evidence of interpretability.
+- **Is emergence an artifact**: present both camps, Wei et al. (2022b) and Schaeffer et al. (2023) (see core claim 5).
+- **Aligned to whom**: RLHF learns the preferences of the annotator pool, limited by annotation guidelines and group representativeness (Ouyang et al., 2022); pairwise preferences also carry noise and intransitivity (Christiano et al., 2017). This is a value question; the literature can only give trade-offs.
+- **Evaluation paradigms**: the trade-off between static public benchmarks and dynamic, private test sets with auditable contamination measures (Sainz et al., 2023); LLM-judge agreement with humans depends on task and prompt (Zheng et al., 2023). Methods in `evaluation-and-reproducibility.md`.
 
-## 引用边界
+## Citation boundaries
 
-- Brown et al. (2020)：GPT-3，按 arXiv 注册年份写 2020；上下文学习对提示敏感；多步算术、事实核查与
-  真实世界推理上仍频繁出错。
-- Devlin et al. (2019)：按 NAACL 版注册，年份写 2019，不是 arXiv 的 2018；BERT 是双向编码器，适合
-  判别与抽取式理解，不适合开放式生成。
-- Ouyang et al. (2022)：对齐税；标注员群体代表性；"小模型胜大模型"是人类偏好评上的，不是能力上的。
-- Christiano et al. (2017)：RLHF 的起点，从成对偏好学奖励模型；策略会钻奖励模型的空子。
-- Wei et al. (2022a) 是思维链；Wei et al. (2022b) 是涌现能力，带后缀，不要混。
-- Schaeffer et al. (2023)：驳斥的是度量造成的"不可预测涌现"，不否认工程门槛。
-- Ji et al. (2023)：按 ACM Computing Surveys 版注册，年份写 2023，不是 arXiv 的 2022；综述聚焦摘要、
-  对话、翻译、问答等传统生成任务，指出缺乏统一可靠的自动检测指标。
-- Liu et al. (2024)：按 TACL 版注册，年份写 2024，不是 arXiv 的 2023；实验任务是多文档问答与键值检索。
-- Lewis et al. (2020)：按 arXiv 注册年份写 2020；RAG 效果依赖检索召回与切分质量。
-- Yao et al. (2022)：ReAct 按 arXiv 注册年份写 2022，不是 ICLR 的 2023。
-- Kambhampati et al. (2024)：结论针对自主模式与纯提示自检；依赖外部验证器的正确与完备。
-- Bender & Koller (2020)：哲学与认知层面的界限，不否认工程价值。Mahowald et al. (2024)：针对当前自
-  回归文本模型的规律。
-- Zheng et al. (2023)：MT-Bench 与 Chatbot Arena 上的结论；需要严格事实核验或复杂证明的任务不能当真值。
-- Sainz et al. (2023)：精确量化污染受限于语料不透明；但"公开基准高分不能排除背诵"是评测常识。
-- Wang et al. (2018)：GLUE 按 arXiv 注册年份写 2018，不是 ICLR 的 2019。
-- Bommasani et al. (2021)：按 arXiv 注册年份写 2021；其中关于涌现的表述已被度量假象研究修正。
-- Vaswani et al. (2017)：注意力二次增长；长上下文与位置外推要专门机制。
-- Dell'Acqua et al. (2023)：单一咨询公司的任务集；启示是"表面难度不预示能否胜任"，不是具体百分比。
+- Brown et al. (2020): GPT-3, year written 2020 per arXiv registration; in-context learning is prompt-sensitive; still frequently errs on multi-step arithmetic, fact-checking, and real-world reasoning.
+- Devlin et al. (2019): registered by the NAACL version, year written 2019, not arXiv 2018; BERT is a bidirectional encoder, suited to discriminative and extractive understanding, not open-ended generation.
+- Ouyang et al. (2022): alignment tax; annotator pool representativeness; “small model beats large model” is on human preference ratings, not capability.
+- Christiano et al. (2017): the starting point of RLHF, learning a reward model from pairwise preferences; policies exploit loopholes in the reward model.
+- Wei et al. (2022a) is chain-of-thought; Wei et al. (2022b) is emergent abilities, with suffix, do not mix.
+- Schaeffer et al. (2023): refutes “unpredictable emergence” caused by measurement, not the engineering threshold.
+- Ji et al. (2023): registered by the ACM Computing Surveys version, year written 2023, not arXiv 2022; the review focuses on traditional generation tasks such as summarization, dialogue, translation, and QA, and notes the lack of a unified reliable automatic detection metric.
+- Liu et al. (2024): registered by the TACL version, year written 2024, not arXiv 2023; experimental tasks are multi-document QA and key–value retrieval.
+- Lewis et al. (2020): year written 2020 per arXiv registration; RAG effectiveness depends on retrieval recall and chunking quality.
+- Yao et al. (2022): ReAct year written 2022 per arXiv registration, not ICLR 2023.
+- Kambhampati et al. (2024): conclusions concern autonomous mode and pure-prompt self-checking; depend on the correctness and completeness of the external verifier.
+- Bender & Koller (2020): a philosophical and cognitive boundary; does not deny engineering value. Mahowald et al. (2024): patterns for current autoregressive text models.
+- Zheng et al. (2023): conclusions on MT-Bench and Chatbot Arena; cannot be treated as ground truth for tasks requiring strict fact verification or complex proofs.
+- Sainz et al. (2023): precise quantification of contamination is limited by corpus opacity; but “high scores on public benchmarks cannot rule out memorization” is evaluation common knowledge.
+- Wang et al. (2018): GLUE year written 2018 per arXiv registration, not ICLR 2019.
+- Bommasani et al. (2021): year written 2021 per arXiv registration; statements about emergence have been revised by measurement-artifact research.
+- Vaswani et al. (2017): quadratic growth of attention; long context and positional extrapolation need dedicated mechanisms.
+- Dell'Acqua et al. (2023): task set from a single consulting firm; the lesson is “surface difficulty does not predict competence,” not specific percentages.

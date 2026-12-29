@@ -1,153 +1,104 @@
-# 学习与泛化：为什么模型在训练集之外会失败或成功
+# Learning and generalization: why models fail or succeed outside the training set
 
-回答"训练集上很好，换一批数据就不行""该加数据还是加模型""这个分数可信吗""怎么调参、怎么选模型"这类问题。
-用户在做监督学习项目、诊断过拟合或分布偏移、设计评估、做误差分析时读。架构与规模怎么选在
-`deep-learning-and-scaling.md`，统计功效与可复现性清单在 `evaluation-and-reproducibility.md`。
+Answers questions such as “It does great on the training set, but a new batch of data breaks it”, “Should I add data or add model capacity?”, “Can I trust this score?”, and “How do I tune and select models?” Read it when the user is doing a supervised learning project, diagnosing overfitting or distribution shift, designing evaluation, or doing error analysis. For choosing architecture and scale see `deep-learning-and-scaling.md`; for statistical power and the reproducibility checklist see `evaluation-and-reproducibility.md`.
 
-## 核心观点
+## Core claims
 
-1. **泛化指的是在某个特定分布的新样本上的表现；脱离"新样本从哪个分布来"谈泛化没有意义。** Valiant (1984)
-   的 PAC 框架把"可学习"定义为以多项式的样本与计算复杂度、从随机样本学到近似正确的概念——独立同分布是前提，
-   不是结论。Wolpert (1996) 证明没有免费的午餐（No Free Lunch）：对所有可能的问题均匀平均，任何两个学习算法
-   在训练集之外的期望表现相同。合起来的推论：**模型只能在它见过的结构上泛化，"换个数据集就不行"是常态，
-   不是 bug。** 回答任何泛化问题，第一步是写清部署分布和训练分布差在哪。
+1. **Generalization refers to performance on new samples from a particular distribution; talking about generalization apart from “which distribution the new samples come from” is meaningless.** The PAC framework of Valiant (1984) defines “learnable” as learning an approximately correct concept from random samples with polynomial sample and computational complexity—i.i.d. is a premise, not a conclusion. Wolpert (1996) proved the No Free Lunch theorem: averaged uniformly over all possible problems, any two learning algorithms have the same expected performance outside the training set. The combined implication: **a model can generalize only over structure it has seen; “it breaks on a different dataset” is the norm, not a bug.** The first step in answering any generalization question is to write down how the deployment distribution differs from the training distribution.
 
-2. **没有归纳偏置（inductive bias）就没有泛化；偏置一定来自某处，区别只在你把它放在数据、架构还是任务结构里。**
-   Geman et al. (1992) 从非参数回归的视角说明：容量越大偏差越小、方差越大；维数升高时，缺乏足够先验偏置或
-   海量样本的通用网络必然陷入维数灾难。卷积的局部性、树模型的轴对齐切分、预训练带来的表征，都是偏置。
-   所以"要不要先验"是假问题，真问题是"这个任务的先验对不对"。边界：经典 U 形曲线来自欠参数化框架，
-   管不到过参数化的深度网络（见第 3 条）。
+2. **Without inductive bias there is no generalization; bias always comes from somewhere, and the only difference is whether you put it in the data, the architecture, or the task structure.** Geman et al. (1992), from the perspective of nonparametric regression, show that higher capacity means lower bias and higher variance; as dimensionality rises, a generic network without sufficient prior bias or massive samples necessarily falls into the curse of dimensionality. Convolution's locality, axis-aligned splits in tree models, and representations from pretraining are all biases. So “do you want a prior?” is a pseudo-question; the real question is “is this task's prior the right one?” Boundary: the classic U-shaped curve comes from the underparameterized regime, and does not cover overparameterized deep networks (see item 3).
 
-3. **偏差-方差是经典图景；双下降（double descent）补充了它，没有取消它。** 经典图景是 U 形曲线：容量增加，
-   测试误差先降后升 (Geman et al., 1992)。Belkin et al. (2019) 发现容量跨过插值阈值（训练误差趋近零）后，
-   测试误差先升后再次下降。Zhang et al. (2021) 给出更刺眼的事实：标准卷积网络能完全拟合随机标签，却仍能在
-   真实标签上保持低测试误差——经典的容量度量解释不了深度学习的泛化。边界：这不是"越大越好"的无条件结论，
-   过参数化网络在标签噪声大、分布偏移或缺乏隐式偏置时照样失败。
+3. **Bias–variance is the classic picture; double descent supplements it, not cancels it.** The classic picture is a U-shaped curve: as capacity increases, test error first falls then rises (Geman et al., 1992). Belkin et al. (2019) found that after capacity crosses the interpolation threshold (training error approaching zero), test error rises and then falls again. Zhang et al. (2021) give a starker fact: standard convolutional networks can perfectly fit random labels yet still maintain low test error on real labels—classical capacity measures cannot explain deep learning's generalization. Boundary: this is not an unconditional “bigger is better” conclusion; overparameterized networks still fail under heavy label noise, distribution shift, or lack of implicit bias.
 
-4. **同分布的高分会掩盖捷径：模型学到的是训练分布上最省力的解，不是你想要的机制。** Geirhos et al. (2020)
-   指出，只要简单的线索足以拟合训练目标，网络就会系统性地回避学习鲁棒的表征——这些捷径在训练集和同分布
-   测试集上都有效，在轻微分布偏移下就失效。关键在于同分布测试准确率分不出捷径和真机制，必须靠分布外
-   压力测试与反事实检验。
+4. **High in-distribution scores mask shortcuts: the model learns the cheapest solution on the training distribution, not the mechanism you wanted.** Geirhos et al. (2020) point out that whenever simple cues suffice to fit the training objective, networks systematically avoid learning robust representations—these shortcuts work on both the training set and the in-distribution test set, but fail under slight distribution shift. The key is that in-distribution test accuracy cannot distinguish shortcuts from real mechanisms; out-of-distribution stress tests and counterfactual checks are required.
 
-5. **分布偏移下的退化是常态，每个数据集都带自己的偏置。** Torralba & Efros (2011) 跨 12 个视觉数据集评测：
-   每个基准都带有选择、拍摄与类别偏置，在一个数据集上训练的分类器迁到同类数据集上性能大幅下滑。Recht et al.
-   (2019) 按原协议独立重采 ImageNet 测试集，所有主流分类器准确率下降 11%–14%，但相对排序基本不变——下降
-   主要来自独立采样带来的分布偏移，而不是榜单过拟合。边界：这是图像分类同构重采下的结论，不能推到时间演化、
-   跨机构或对抗性的偏移上。
+5. **Degradation under distribution shift is the norm; every dataset carries its own bias.** Torralba & Efros (2011) evaluated across 12 vision datasets: each benchmark carries selection, capture, and category bias, and classifiers trained on one dataset lose substantial performance when transferred to a similar dataset. Recht et al. (2019) independently resampled the ImageNet test set under the original protocol: all mainstream classifiers dropped 11%–14% in accuracy, but relative rankings were largely unchanged—the drop comes mainly from distribution shift due to independent sampling, not leaderboard overfitting. Boundary: this is a conclusion about isomorphic resampling of image classification and cannot be extended to temporal evolution, cross-institution, or adversarial shifts.
 
-6. **欠规定性（underspecification）：同分布留出集上等价的模型，在压力场景下行为可以迥异。** D'Amour et al.
-   (2022) 发现同一架构与训练流程仅因随机初始化或批次顺序不同，就得到留出集表现等价、真实压力测试与临床等
-   偏移场景下行为迥异的模型。推论很实际：**选模型不能只看留出集分数，要按部署场景加压力测试。**
+6. **Underspecification: models that are equivalent on an in-distribution holdout can behave very differently under stress.** D'Amour et al. (2022) found that the same architecture and training procedure, differing only in random initialization or batch order, yield models with equivalent holdout performance but very different behavior under real stress tests and shift scenarios such as clinical settings. The implication is practical: **do not select models by holdout score alone; add stress tests for the deployment setting.**
 
-7. **数据比算法更常是瓶颈，但"数据"指覆盖、质量和标签定义，不只是数量。** Domingos (2012) 的常识至今成立：
-   泛化才是目标，特征决定上限，更多数据常胜过更花哨的算法。Hoffmann et al. (2022) 发现既有大模型普遍训练
-   不足，给定算力下数据量应与参数量同步扩展。但数量补不了标签定义的错误：Obermeyer et al. (2019) 审计的
-   医疗风险算法用历史医疗支出代理健康需求，而支出的不平等让标签本身带了系统性偏见。数据的来路要写清楚
-   (Gebru et al., 2021)。
+7. **Data, more often than algorithms, is the bottleneck—but “data” means coverage, quality, and label definitions, not just quantity.** The common sense of Domingos (2012) still holds: generalization is the goal, features set the ceiling, and more data often beats fancier algorithms. Hoffmann et al. (2022) found that existing large models were generally undertrained; for a given compute budget, data volume should scale together with parameter count. But quantity cannot make up for wrong label definitions: the medical risk algorithm audited by Obermeyer et al. (2019) used historical medical spending as a proxy for health need, and inequality in spending access put systematic bias into the label itself. The provenance of data must be documented (Gebru et al., 2021).
 
-8. **分数虚高的第一嫌疑是数据管线：泄漏与污染让"测试集"不再是测试。** Kapoor & Narayanan (2023) 跨 17 个
-   学科审查 294 篇机器学习论文，发现特征含目标信息、切分前预处理、重复样本、分组不当等泄漏是可复现性危机的
-   核心原因。大模型时代多了一种：训练语料里混进测试集，公开基准上的高分可能来自背诵 (Sainz et al., 2023)。
-   先查管线，再解释模型。
+8. **The first suspect for inflated scores is the data pipeline: leakage and contamination make a “test set” no longer a test.** Kapoor & Narayanan (2023) reviewed 294 machine learning papers across 17 fields and found that leakage—features containing target information, preprocessing before splitting, duplicate samples, improper grouping—is a core cause of the reproducibility crisis. The LLM era adds another: test sets mixed into the training corpus, so high scores on public benchmarks may come from memorization (Sainz et al., 2023). Check the pipeline first, then explain the model.
 
-9. **比较方法时，优势常常来自调参预算而不是方法本身。** Dodge et al. (2019) 主张报告随搜索预算变化的期望
-   验证性能，以区分方法进步和算力投入；Musgrave et al. (2020) 把度量学习的"新损失"和调好参的老基线公平比较，
-   多数新方法并不占优；Bouthillier et al. (2021) 发现数据顺序、初始化等所有随机源都影响排名，只换几个种子
-   会严重低估方差。
+9. **When comparing methods, advantages often come from tuning budget rather than the method itself.** Dodge et al. (2019) argue for reporting expected validation performance as a function of search budget, to separate methodological progress from compute investment; Musgrave et al. (2020) compared metric-learning “new losses” fairly against well-tuned old baselines and found most new methods do not win; Bouthillier et al. (2021) found that all random sources—data order, initialization—affect rankings, and changing only a few seeds severely underestimates variance.
 
-## 给建议时怎么用
+## How to use this when giving advice
 
-**新任务的第一版：基线、学习曲线、一个不碰的测试集**
-- 先写一句用途句：模型要在什么分布上做预测，部署分布和训练分布差在哪【经验】；它决定后面怎么划分和评估
-  (D'Amour et al., 2022)。
-- 基线取最简单的：表格数据用正则化线性模型或随机森林 (Hastie et al., 2009; Breiman, 2001a)；类别不平衡先看
-  多数类基线【经验】。随机森林是结构化表格数据的长期强基线，但几乎不外推。
-- 画学习曲线（验证误差随训练样本数的变化）：还在下降就加数据，平了就改特征或模型【经验】(Domingos, 2012)。
-- 先划分、后预处理；标准化、特征选择、调参都只在训练折内做 (Kapoor & Narayanan, 2023)。
-- 测试集只碰一次，模型选择用验证集或交叉验证 (Hastie et al., 2009)。
+**First version for a new task: baseline, learning curve, one untouched test set**
+- Write a one-sentence purpose statement: on what distribution the model will predict, and how the deployment distribution differs from the training distribution [Experience]; it determines how to split and evaluate (D'Amour et al., 2022).
+- Take the simplest baseline: for tabular data, a regularized linear model or random forest (Hastie et al., 2009; Breiman, 2001a); for class imbalance, check the majority-class baseline first [Experience]. Random forests are a long-standing strong baseline for structured tabular data, but barely extrapolate.
+- Plot a learning curve (validation error versus number of training samples): if still falling, add data; if flat, change features or model [Experience] (Domingos, 2012).
+- Split first, then preprocess; standardization, feature selection, and tuning happen only inside training folds (Kapoor & Narayanan, 2023).
+- Touch the test set once; use a validation set or cross-validation for model selection (Hastie et al., 2009).
 
-**诊断过拟合 / 欠拟合**
-- 训练误差高是欠拟合（加容量、特征、训练时长）；训练低、验证高是过拟合（加数据、正则化、早停、简化）——
-  经典处方见 Hastie et al. (2009) 与 Goodfellow et al. (2016)。
-- 别拿双下降当"盲目加大"的理由：插值阈值后的下降依赖架构、隐式正则化与噪声水平 (Belkin et al., 2019)。
-- 同分布分数好不等于学到机制：加一组分布外或反事实的压力测试 (Geirhos et al., 2020; D'Amour et al., 2022)。
-- 做误差分析：按子群体、按数据切片分别报告误差，不只看总体 (Buolamwini & Gebru, 2018)。
+**Diagnosing overfitting / underfitting**
+- High training error is underfitting (add capacity, features, training time); low training, high validation is overfitting (add data, regularization, early stopping, simplify)—for the classic prescription see Hastie et al. (2009) and Goodfellow et al. (2016).
+- Do not use double descent as an excuse for “blindly scaling up”: the drop after the interpolation threshold depends on architecture, implicit regularization, and noise level (Belkin et al., 2019).
+- Good in-distribution scores do not mean the mechanism has been learned: add a set of out-of-distribution or counterfactual stress tests (Geirhos et al., 2020; D'Amour et al., 2022).
+- Do error analysis: report error by subgroup and by data slice, not only overall (Buolamwini & Gebru, 2018).
 
-**怀疑分数虚高**
-- 查泄漏：特征是否含目标信息、预处理是否在划分之前、有没有重复或分组泄漏 (Kapoor & Narayanan, 2023)。
-- 查污染：评测大模型时，基准是否可能进了预训练语料 (Sainz et al., 2023)。
-- 换一批新样本重测，看掉多少、排序变不变 (Recht et al., 2019)；换数据顺序与初始化，不只换种子
-  (Bouthillier et al., 2021)。
-- 问基线调够了没有、搜索预算是否对等 (Musgrave et al., 2020; Dodge et al., 2019)。
+**Suspecting inflated scores**
+- Check leakage: do features contain target information, was preprocessing done before splitting, are there duplicates or group leakage (Kapoor & Narayanan, 2023).
+- Check contamination: when evaluating LLMs, could the benchmark have entered the pretraining corpus (Sainz et al., 2023).
+- Re-test on a fresh batch of samples and see how much drops and whether the ranking changes (Recht et al., 2019); change data order and initialization, not just seeds (Bouthillier et al., 2021).
+- Ask whether baselines were tuned enough and whether search budgets are equal (Musgrave et al., 2020; Dodge et al., 2019).
 
-**超参搜索**
-- 给所有方法同等的搜索预算，报告搜索空间大小、试验次数与多次运行的方差 (Dodge et al., 2019)。
-- 先随机搜索再在好的区域细化；网格搜索在高维时把预算浪费在无关的维度上，随机搜索用同样的预算能探索
-  更多不同的取值组合 (Bergstra & Bengio, 2012)。
-- 【经验】先调学习率，再调正则化强度；每改一处就记下来，最后才画得出"预算-性能"曲线。
+**Hyperparameter search**
+- Give all methods equal search budget; report search space size, number of trials, and variance across runs (Dodge et al., 2019).
+- Random search first, then refine in good regions; grid search wastes budget on irrelevant dimensions in high dimensions, while random search explores more distinct value combinations with the same budget (Bergstra & Bengio, 2012).
+- [Experience] Tune learning rate first, then regularization strength; record each change, so that at the end you can plot a budget–performance curve.
 
-**部署后变差：分布偏移**
-- 把它当常态：先量训练分布与部署分布的差距，再看模型在哪些切片上退化 (Torralba & Efros, 2011;
-  Recht et al., 2019)。
-- 用压力测试选模型，留出集只用来排除明显不行的 (D'Amour et al., 2022)。
-- 【经验】监控输入分布和分切片的误差。部署环境被干预时纯预测模型可能失效，预测准不等于因果稳健
-  (Breiman, 2001b)。
+**Degrading after deployment: distribution shift**
+- Treat it as the norm: first measure the gap between training and deployment distributions, then see on which slices the model degrades (Torralba & Efros, 2011; Recht et al., 2019).
+- Select models with stress tests; use the holdout only to rule out obvious failures (D'Amour et al., 2022).
+- [Experience] Monitor the input distribution and error by slice. When the deployment environment is intervened upon, a pure prediction model may fail; predictive accuracy is not causal robustness (Breiman, 2001b).
 
-**数据工作与消融**
-- 审查标签定义：代理标签会带进系统性偏见，去偏要回到标签本身 (Obermeyer et al., 2019)。
-- 给数据集写说明书：动机、构成、采集与标注流程、已知偏见、适用禁区 (Gebru et al., 2021)。
-- 消融一次只改一处，各配置用同等调参预算【经验】；论文里的增益要能追到来源，而不是停留在猜想
-  (Lipton & Steinhardt, 2019)。
+**Data work and ablations**
+- Audit label definitions: proxy labels carry systematic bias; debiasing must go back to the label itself (Obermeyer et al., 2019).
+- Write a datasheet for the dataset: motivation, composition, collection and labeling process, known biases, inappropriate uses (Gebru et al., 2021).
+- Ablate one change at a time, with equal tuning budget for each configuration [Experience]; gains in a paper must trace to their source, not remain conjecture (Lipton & Steinhardt, 2019).
 
-## 常见误区
+## Common misconceptions
 
-| 常见说法 | 学科内怎么看 | 依据 |
+| Common claim | What the discipline says | Basis |
 |---|---|---|
-| 同分布测试分数很高，模型就没问题 | 同分布分数分不出捷径和真机制；还要看压力测试 | (Geirhos et al., 2020; D'Amour et al., 2022) |
-| 模型越大越容易过拟合 | 经典 U 形曲线之外还有双下降；但过参数化不是无条件的护身符 | (Belkin et al., 2019; Geman et al., 1992) |
-| 能拟合随机标签，说明深度网络"不讲道理" | 说明经典容量度量解释不了它的泛化，不说明它不会失败 | (Zhang et al., 2021) |
-| 总有一个最好的算法，选它就行 | 没有免费的午餐：脱离问题先验没有普遍最优 | (Wolpert, 1996) |
-| 换个数据集掉点，说明模型没学好 | 每个数据集都带偏置，跨数据集退化是常态 | (Torralba & Efros, 2011; Recht et al., 2019) |
-| 新测试集掉分说明榜单被过拟合了 | ImageNet 重采后排序基本不变，主因是分布偏移 | (Recht et al., 2019) |
-| 数据够多就行，标签怎么定义是业务的事 | 代理标签会把不平等写进模型；数量补不了定义错误 | (Obermeyer et al., 2019; Domingos, 2012) |
-| 先对全量数据标准化再划分，没影响 | 这是泄漏，修正后性能普遍下降 | (Kapoor & Narayanan, 2023) |
-| 我们的方法比基线高一点，所以更好 | 先看调参预算是否对等、方差有多大 | (Dodge et al., 2019; Musgrave et al., 2020; Bouthillier et al., 2021) |
-| 跑了几个随机种子，结果稳定 | 初始化、数据顺序等所有随机源都影响排名 | (Bouthillier et al., 2021) |
-| 随机森林过时了，该上深度学习 | 表格数据上它仍是长期强基线；但几乎不外推 | (Breiman, 2001a) |
-| 预测得准，说明模型抓住了机制 | 算法建模文化以预测为核心；预测力不等于因果或分布外稳健 | (Breiman, 2001b) |
+| In-distribution test score is high, so the model is fine | In-distribution scores cannot separate shortcuts from real mechanisms; also look at stress tests | (Geirhos et al., 2020; D'Amour et al., 2022) |
+| Bigger models overfit more easily | Beyond the classic U-curve there is double descent; but overparameterization is not an unconditional talisman | (Belkin et al., 2019; Geman et al., 1992) |
+| Fitting random labels shows deep networks are “irrational” | It shows classical capacity measures cannot explain their generalization, not that they cannot fail | (Zhang et al., 2021) |
+| There is always a best algorithm; just pick it | No free lunch: without a problem prior there is no universally optimal algorithm | (Wolpert, 1996) |
+| Dropping points on a different dataset means the model learned poorly | Every dataset carries bias; cross-dataset degradation is the norm | (Torralba & Efros, 2011; Recht et al., 2019) |
+| Losing points on a new test set means the leaderboard is overfit | ImageNet resampling leaves rankings largely unchanged; the main cause is distribution shift | (Recht et al., 2019) |
+| Enough data is enough; how labels are defined is a business matter | Proxy labels write inequality into the model; quantity cannot make up for definition errors | (Obermeyer et al., 2019; Domingos, 2012) |
+| Standardizing all data before splitting makes no difference | That is leakage; performance generally drops once fixed | (Kapoor & Narayanan, 2023) |
+| Our method is a bit higher than the baseline, so it is better | First check whether tuning budgets are equal and how large the variance is | (Dodge et al., 2019; Musgrave et al., 2020; Bouthillier et al., 2021) |
+| Ran a few random seeds and the result is stable | All random sources—initialization, data order—affect rankings | (Bouthillier et al., 2021) |
+| Random forests are outdated; time to switch to deep learning | On tabular data they remain a long-standing strong baseline; but barely extrapolate | (Breiman, 2001a) |
+| Accurate predictions mean the model captured the mechanism | The algorithmic modeling culture centers on prediction; predictive power is not causal or out-of-distribution robustness | (Breiman, 2001b) |
 
-## 争议与前沿
+## Disputes and frontier
 
-- **过参数化为什么能泛化**（前沿，初步）：Zhang et al. (2021) 说明显式正则化与经典容量界不是完整解释；
-  Belkin et al. (2019) 把插值阈值后的下降与隐式正则化（如 SGD 动力学）联系起来。机制没有定论，不要引任何
-  一篇说"已经解决"。
-- **经典偏差-方差与双下降是什么关系**：Belkin et al. (2019) 把两者纳入同一条曲线；但经典 U 形结论来自欠参数化
-  的非参数估计框架 (Geman et al., 1992)，本来就管不到插值点之后。引用时的坑是拿双下降否定偏差-方差，或者
-  拿经典 U 形否定过参数化。
-- **预测还是机制**（两种文化）：Breiman (2001b) 区分数据建模文化与算法建模文化，认为复杂高维问题上算法模型
-  更有预测力；边界是部署环境有干预或偏移时，纯预测型黑箱仍可能失效。要预测还是要解释，取决于决策后果。
-- **数据还是参数**：Hoffmann et al. (2022) 修正了 Kaplan et al. (2020) 的配比结论——既有大模型训练不足、应加
-  数据；但那是训练算力最优，不是推理成本最优。细节在 `deep-learning-and-scaling.md`。
-- **压力测试怎么标准化**：D'Amour et al. (2022) 主张针对部署场景做压力测试；测试集怎么选、结论怎么比较，
-  尚无统一规范【经验】。
+- **Why overparameterization generalizes** (frontier, preliminary): Zhang et al. (2021) show explicit regularization and classical capacity bounds are not a complete explanation; Belkin et al. (2019) link the drop after the interpolation threshold to implicit regularization (e.g., SGD dynamics). The mechanism is unsettled; do not cite any single paper as saying “it is solved.”
+- **How classical bias–variance relates to double descent**: Belkin et al. (2019) fit both into one curve; but the classic U-shaped conclusion comes from underparameterized nonparametric estimation (Geman et al., 1992), which never covered beyond the interpolation point. The citation trap is using double descent to refute bias–variance, or the classic U-curve to refute overparameterization.
+- **Prediction or mechanism** (two cultures): Breiman (2001b) distinguishes the data modeling culture from the algorithmic modeling culture and argues that on complex high-dimensional problems algorithmic models are more predictive; the boundary is that when the deployment environment involves interventions or shift, pure predictive black boxes can still fail. Whether you want prediction or explanation depends on the consequences of the decision.
+- **Data or parameters**: Hoffmann et al. (2022) revised the allocation conclusion of Kaplan et al. (2020)—existing large models were undertrained and should add data; but that is optimal for training compute, not inference cost. Details in `deep-learning-and-scaling.md`.
+- **How to standardize stress tests**: D'Amour et al. (2022) argue for stress tests tailored to the deployment setting; how to choose test sets and compare conclusions still has no unified standard [Experience].
 
-## 引用边界
+## Citation boundaries
 
-- Wolpert (1996)：均匀平均所有可能问题；不意味着真实任务上所有算法表现相同。
-- Valiant (1984)：假设独立同分布；最坏情况界过松，解释不了过参数化网络。
-- Geman et al. (1992)：U 形曲线基于欠参数化框架，不能直接解释双下降。
-- Belkin et al. (2019)：插值阈值后的下降依赖架构、隐式正则化与噪声；不能推成"越大泛化越好"。
-- Zhang et al. (2021)：按 Communications of the ACM 版注册，年份写 2021；不意味着深度网络"永远不会过拟合"。
-- Geirhos et al. (2020)：同分布准确率无法区分捷径；识别捷径必须靠分布外与反事实检验。
-- Recht et al. (2019)：只在图像分类同构重采下成立；不保证时间演化、跨机构或对抗偏移下排序稳定。
-- Torralba & Efros (2011)：实验用的是手工特征与早期分类器；规律在现代模型中依然普遍。
-- Domingos (2012)：针对传统有监督学习；"模型过多必过拟合"等经验法则要结合现代泛化研究辩证使用。
-- Breiman (2001a)：外推能力弱；在图像、文本、语音等原始信号上通常不及深度网络。Breiman (2001b)：带后缀，
-  是"两种文化"那篇，不要和随机森林混用；预测准确率不等于因果识别。
-- Hastie et al. (2009)：成书于深度学习兴起之前，重点是经典统计学习。
-- D'Amour et al. (2022)：按 JMLR 版注册，年份写 2022，不是 arXiv 的 2020；要点据通识，未核全文。
-- Dodge et al. (2019)：画完整预算曲线需要记录全部调参实验；受限时至少说明搜索空间、预算与方差。
-- Kapoor & Narayanan (2023)：审查的 294 篇是被泄漏问题吸引的样本，不能据此推断所有论文的泄漏比例。
-- Obermeyer et al. (2019)：单一商业医疗算法的审计；结论是关于标签选择的，不是关于所有模型的。
-- Gebru et al. (2021)：按 Communications of the ACM 版注册，年份写 2021；文档化不能自动消除偏见。
-- Hoffmann et al. (2022)：最优针对训练算力，不是推理成本。
+- Wolpert (1996): averages uniformly over all possible problems; does not mean all algorithms perform the same on real tasks.
+- Valiant (1984): assumes i.i.d.; worst-case bounds are too loose to explain overparameterized networks.
+- Geman et al. (1992): the U-curve is based on the underparameterized regime and cannot directly explain double descent.
+- Belkin et al. (2019): the drop after the interpolation threshold depends on architecture, implicit regularization, and noise; cannot be extended to “bigger generalizes better.”
+- Zhang et al. (2021): registered by the Communications of the ACM version, year written 2021; does not mean deep networks “never overfit.”
+- Geirhos et al. (2020): in-distribution accuracy cannot distinguish shortcuts; identifying shortcuts requires out-of-distribution and counterfactual checks.
+- Recht et al. (2019): holds only for isomorphic resampling of image classification; does not guarantee ranking stability under temporal evolution, cross-institution, or adversarial shift.
+- Torralba & Efros (2011): experiments used hand-crafted features and early classifiers; the regularity remains widespread in modern models.
+- Domingos (2012): aimed at traditional supervised learning; rules of thumb such as “too many models must overfit” should be used dialectically alongside modern generalization research.
+- Breiman (2001a): weak extrapolation; usually inferior to deep networks on raw signals such as images, text, and speech. Breiman (2001b): with suffix, this is the “two cultures” paper; do not mix it up with random forests; predictive accuracy is not causal identification.
+- Hastie et al. (2009): written before the rise of deep learning; focus is classical statistical learning.
+- D'Amour et al. (2022): registered by the JMLR version, year written 2022, not arXiv 2020; key points from common knowledge, full text not verified.
+- Dodge et al. (2019): plotting a full budget curve requires recording all tuning experiments; when constrained, at least state search space, budget, and variance.
+- Kapoor & Narayanan (2023): the 294 reviewed papers are a sample drawn by the leakage problem, so one cannot infer the leakage rate of all papers from it.
+- Obermeyer et al. (2019): an audit of a single commercial medical algorithm; the conclusion is about label choice, not all models.
+- Gebru et al. (2021): registered by the Communications of the ACM version, year written 2021; documentation does not automatically remove bias.
+- Hoffmann et al. (2022): optimality is for training compute, not inference cost.

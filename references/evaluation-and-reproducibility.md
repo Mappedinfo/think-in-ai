@@ -1,132 +1,87 @@
-# 评估与可复现性：这个结果可信吗
+# Evaluation and reproducibility: can this result be trusted?
 
-回答"这个分数能不能信""比基线高一点算不算进步""要跑几个种子""榜单第一是不是真的最好""论文的实验
-部分怎么读""代码开源了为什么复现不出来"这类问题。用户在设计评估、写实验报告、审稿、读论文、比较模型
-时读。模型为什么在分布外失败见 `learning-and-generalization.md`，大模型特有的坑见 `llms.md`。
+Answers questions such as “Can this score be trusted?”, “Is a little better than the baseline progress?”, “How many seeds do I need to run?”, “Is the leaderboard's number one really the best?”, “How do I read a paper's experiments section?”, and “The code is open source, so why can't I reproduce it?” Read it when the user is designing evaluations, writing experiment reports, reviewing, reading papers, or comparing models. For why models fail out of distribution see `learning-and-generalization.md`; for pitfalls specific to large models see `llms.md`.
 
-## 核心观点
+## Core claims
 
-1. **基准让进展可比较，也让分数变成目标——而目标一定会被博弈。** Goodhart 定律的通行表述是"当度量
-   成为目标，它就不再是好度量"，这句常见的转述出自 Strathern (1997) 对英国高校审计的评论（Goodhart
-   的原始表述在 1975 年的会议论文集里）；机器学习里的版本是奖励黑客——优化代理目标会钻空子
-   (Amodei et al., 2016)。实证：模型依赖同分布上有效的捷径 (Geirhos et al., 2020)；GLUE 这类静态
-   公开榜单的汇总均分很快饱和、被统计捷径刷分 (Wang et al., 2018)。设计指标时先问：它被拼命优化
-   之后会怎么被钻。
+1. **Benchmarks make progress comparable, and they also turn scores into targets—and targets always get gamed.** The common statement of Goodhart's law is “when a measure becomes a target, it ceases to be a good measure”; this widely repeated paraphrase comes from Strathern (1997)'s commentary on UK university audits (Goodhart's original formulation is in the 1975 conference proceedings); the machine-learning version is reward hacking—optimizing a proxy objective invites gaming (Amodei et al., 2016). Empirical evidence: models rely on shortcuts that work in distribution (Geirhos et al., 2020); aggregate scores on static public leaderboards such as GLUE saturate quickly and get gamed via statistical shortcuts (Wang et al., 2018). When designing a metric, first ask how it will be gamed once people optimize it hard.
 
-2. **分数虚高的第一嫌疑是数据管线：泄漏让"测试集"不再是测试。** Kapoor & Narayanan (2023) 跨 17 个
-   学科审查 294 篇机器学习论文，发现特征含目标信息、切分前预处理、重复样本、非独立分组切分等泄漏是
-   可复现性危机的核心原因，并提出"模型信息表"规范披露。大模型时代多了一种：训练语料里混进测试集，
-   公开基准的高分可能来自背诵 (Sainz et al., 2023)。先查管线，再解释模型。
+2. **The first suspect for inflated scores is the data pipeline: leakage makes the “test set” no longer a test.** Kapoor & Narayanan (2023) reviewed 294 machine-learning papers across 17 disciplines and found that leakage—features containing target information, preprocessing before splitting, duplicate samples, non-independent grouped splits—is a core cause of the reproducibility crisis, and proposed the “model info sheet” for standardized disclosure. The large-model era adds one more: test sets mixed into training corpora, so high scores on public benchmarks may come from memorization (Sainz et al., 2023). Check the pipeline first, then explain the model.
 
-3. **"比基线好一点"在没有对等调参预算时不说明任何事。** Musgrave et al. (2020) 把度量学习的新损失和
-   调好参的老基线公平比较，多数新方法并不占优；GAN 领域的"人人平等"研究得到同样结论——公平调参后
-   没有哪个变体稳定胜出，调参预算比算法选择更影响结果 (Lucic et al., 2017)。Dodge et al. (2019) 主张报告随搜索预算变化的期望
-   验证性能，以区分方法进步和算力投入；Lipton & Steinhardt (2019) 把"未查明增益的真实来源"列为机器
-   学习论文的四类通病之一。
+3. **“A little better than the baseline” says nothing without an equal tuning budget.** Musgrave et al. (2020) fairly compare new metric-learning losses against well-tuned old baselines, and most new methods do not win; the “are GANs created equal” study reaches the same conclusion—after fair tuning no variant wins consistently, and tuning budget affects results more than algorithm choice (Lucic et al., 2017). Dodge et al. (2019) argue for reporting expected validation performance as a function of search budget, to separate methodological progress from compute investment; Lipton & Steinhardt (2019) list “the true source of a gain not identified” as one of four common flaws in machine-learning papers.
 
-4. **方差被系统性低估：只换几个随机种子远远不够。** Bouthillier et al. (2021) 发现数据顺序、初始化、
-   数值精度等所有随机源都影响排名，只固定大部分随机源、仅换几个种子会严重低估真实方差。Agarwal
-   et al. (2021) 指出强化学习这类高方差领域普遍存在少量种子的低统计功效，推荐四分位均值、分层自助
-   法置信区间与性能剖面图。边界：统计工具不能替代足够的独立运行次数。
+4. **Variance is systematically underestimated: changing a few random seeds is nowhere near enough.** Bouthillier et al. (2021) find that all sources of randomness—data order, initialization, numerical precision—affect rankings, and that fixing most sources while varying only a few seeds severely underestimates true variance. Agarwal et al. (2021) point out that high-variance domains such as reinforcement learning commonly suffer from low statistical power with few seeds, and recommend interquartile mean, stratified bootstrap confidence intervals, and performance profile plots. Boundary: statistical tools cannot replace a sufficient number of independent runs.
 
-5. **留出集上等价的模型，在压力测试下行为可以迥异。** D'Amour et al. (2022) 发现同一架构与流程仅因
-   初始化或批次顺序不同，就得到独立同分布留出集上表现等价、真实压力测试与临床等偏移场景下行为迥异
-   的模型。推论：独立同分布留出集验证不了可信度，评估必须包含针对部署场景的压力测试。
+5. **Models equivalent on the holdout can behave very differently under stress tests.** D'Amour et al. (2022) find that the same architecture and pipeline, differing only in initialization or batch order, yield models that perform equivalently on the i.i.d. holdout but behave very differently under realistic stress tests and shift scenarios such as clinical settings. Implication: an i.i.d. holdout cannot validate trustworthiness; evaluation must include stress tests tailored to the deployment scenario.
 
-6. **换新测试集掉分，主因常是分布偏移，不是榜单过拟合。** Recht et al. (2019) 按原协议独立重采
-   ImageNet 测试集，所有主流分类器准确率下降 11%–14%，但相对排序基本不变。两个实用结论：绝对分数
-   不可跨测试集比较；排序在"同构重采"下还算稳。边界：不能推到时间演化、跨机构或对抗性偏移。
+6. **When accuracy drops on a new test set, the main cause is usually distribution shift, not leaderboard overfitting.** Recht et al. (2019) independently re-collected the ImageNet test set under the original protocol; accuracy of all mainstream classifiers dropped by 11%–14%, but the relative ranking stayed roughly unchanged. Two practical conclusions: absolute scores are not comparable across test sets; rankings are fairly stable under “isomorphic re-collection.” Boundary: this does not extend to temporal evolution, cross-institution, or adversarial shifts.
 
-7. **评测大模型的三件新工具都自带偏差。** 训练语料污染基准，高分可能来自背诵 (Sainz et al., 2023)；
-   LLM 裁判有位置、冗长、自我偏好偏置，数学与推理评判力有限 (Zheng et al., 2023)；精确匹配这类不
-   连续指标会制造"涌现"假象 (Schaeffer et al., 2023)。提示格式、示例选择与顺序也会改变表现
-   (Brown et al., 2020)。
+7. **Three new tools for evaluating large models each carry their own bias.** Training corpora contaminate benchmarks, so high scores may come from memorization (Sainz et al., 2023); LLM judges have position, verbosity, and self-preference biases and limited ability to judge math and reasoning (Zheng et al., 2023); discontinuous metrics such as exact match create the illusion of “emergence” (Schaeffer et al., 2023). Prompt format, choice of examples, and their order also change performance (Brown et al., 2020).
 
-8. **可复现性是流程，不是声明：清单只是起点。** Pineau et al. (2021) 总结 NeurIPS 2019 的可复现性
-   挑战，提出广为采用的检查清单：模型算法描述、理论假设、数据集划分、超参范围、运行次数与计算资源
-   披露。边界：提交清单不自动保证可复现——代码共享、环境依赖锁定与独立复现验证仍是必要补充。
+8. **Reproducibility is a process, not a statement: a checklist is only a starting point.** Pineau et al. (2021) summarize the NeurIPS 2019 reproducibility challenge and propose the widely adopted checklist: description of model algorithms, theoretical assumptions, dataset splits, hyperparameter ranges, number of runs, and compute-resource disclosure. Boundary: submitting a checklist does not automatically guarantee reproducibility—code sharing, locking environment dependencies, and independent replication remain necessary complements.
 
-## 给建议时怎么用
+## How to use this when giving advice
 
-**设计一个基准 / 选指标**
-- 写下指标被优化之后最省力的刷分方式，再决定要不要加约束 (Amodei et al., 2016)。
-- 指标尽量连续；"突然会了"先换成连续指标再看 (Schaeffer et al., 2023)。按子群体切片报告误差，不只
-  看总体 (Buolamwini & Gebru, 2018)。
-- 审查标签定义：代理标签会把结构性不平等写进指标 (Obermeyer et al., 2019)。
-- 纳入人类基线，并预设榜单饱和后的替代方案 (Wang et al., 2018)；评大模型用私有或动态测试集
-  (Sainz et al., 2023)。
-- 加分布外与压力测试，留出集只用来排除明显不行的 (D'Amour et al., 2022; Geirhos et al., 2020)。
+**Designing a benchmark / choosing metrics**
+- Write down the cheapest way to game the metric once it is optimized, then decide whether to add constraints (Amodei et al., 2016).
+- Make metrics as continuous as possible; when a capability “suddenly appears,” switch to a continuous metric and look again (Schaeffer et al., 2023). Report errors sliced by subgroup, not just overall (Buolamwini & Gebru, 2018).
+- Audit label definitions: proxy labels write structural inequality into metrics (Obermeyer et al., 2019).
+- Include human baselines and plan in advance for what replaces a saturated leaderboard (Wang et al., 2018); evaluate large models with private or dynamic test sets (Sainz et al., 2023).
+- Add out-of-distribution and stress tests; use the holdout only to rule out clearly bad candidates (D'Amour et al., 2022; Geirhos et al., 2020).
 
-**报告自己的结果**
-- 先划分、后预处理；用模型信息表披露泄漏风险 (Kapoor & Narayanan, 2023)。
-- 随机化所有能随机化的来源，报区间不只报均值 (Bouthillier et al., 2021)；高方差领域用四分位均值、
-  分层自助法与性能剖面 (Agarwal et al., 2021)。
-- 所有方法同等调参预算，报告预算-性能曲线 (Dodge et al., 2019; Musgrave et al., 2020)；随机搜索
-  用同样预算能探索更多取值组合 (Bergstra & Bengio, 2012)。
-- 按可复现性清单逐项对照 (Pineau et al., 2021)；再补上代码、环境锁定与独立复现。
-- 报告训练与调参的算力、能耗与成本 (Strubell et al., 2019)。
+**Reporting your own results**
+- Split first, preprocess second; disclose leakage risk with a model info sheet (Kapoor & Narayanan, 2023).
+- Randomize every source of randomness you can, and report intervals, not just means (Bouthillier et al., 2021); in high-variance domains use interquartile mean, stratified bootstrap, and performance profiles (Agarwal et al., 2021).
+- Give all methods the same tuning budget and report budget–performance curves (Dodge et al., 2019; Musgrave et al., 2020); random search explores more value combinations with the same budget (Bergstra & Bengio, 2012).
+- Check item by item against the reproducibility checklist (Pineau et al., 2021); then add code, environment locking, and independent replication.
+- Report compute, energy, and cost for training and tuning (Strubell et al., 2019).
 
-**怎么读论文的实验部分**
-- 基线调够了没有、搜索预算是否对等 (Musgrave et al., 2020; Dodge et al., 2019)。
-- 几个种子、哪些随机源、有没有区间 (Agarwal et al., 2021; Bouthillier et al., 2021)。
-- 有没有泄漏 (Kapoor & Narayanan, 2023)、污染 (Sainz et al., 2023)。
-- 是否只报了最好的一次 (Dodge et al., 2019)；增益来源查明了没有、猜想与解释分开了没有
-  (Lipton & Steinhardt, 2019)。
-- 有没有分布外与压力测试 (D'Amour et al., 2022)；"超过人类"看基准饱和没有 (Wang et al., 2018)。
-- 用 LLM 当裁判的，看它测没测裁判偏差 (Zheng et al., 2023)；"涌现"看指标连不连续 (Schaeffer et al.,
-  2023)。
-- 用清单对照 (Pineau et al., 2021)；条件允许时先复现基线，再评方法。
+**How to read the experiments section of a paper**
+- Were the baselines tuned enough, and are search budgets equal (Musgrave et al., 2020; Dodge et al., 2019)?
+- How many seeds, which sources of randomness, and are there intervals (Agarwal et al., 2021; Bouthillier et al., 2021)?
+- Is there leakage (Kapoor & Narayanan, 2023) or contamination (Sainz et al., 2023)?
+- Is only the best run reported (Dodge et al., 2019)? Has the source of the gain been identified, and are conjecture and explanation kept apart (Lipton & Steinhardt, 2019)?
+- Are there out-of-distribution and stress tests (D'Amour et al., 2022)? For “beats humans,” check whether the benchmark is saturated (Wang et al., 2018).
+- If an LLM is the judge, check whether judge bias was measured (Zheng et al., 2023); for “emergence,” check whether the metric is continuous (Schaeffer et al., 2023).
+- Check against the checklist (Pineau et al., 2021); when conditions allow, reproduce the baseline before evaluating the method.
 
-**评测 LLM 时**
-- 查污染 (Sainz et al., 2023)；测裁判偏差 (Zheng et al., 2023)；多种提示格式 (Brown et al., 2020)；
-  连续指标 (Schaeffer et al., 2023)。细则见 `llms.md`。
+**Evaluating LLMs**
+- Check contamination (Sainz et al., 2023); test judge bias (Zheng et al., 2023); use multiple prompt formats (Brown et al., 2020); use continuous metrics (Schaeffer et al., 2023). For details see `llms.md`.
 
-## 常见误区
+## Common misconceptions
 
-| 常见说法 | 学科内怎么看 | 依据 |
+| Common claim | What the discipline says | Basis |
 |---|---|---|
-| 比基线高零点几个点，就是进步 | 先问调参预算对等吗、方差多大 | (Musgrave et al., 2020; Dodge et al., 2019; Agarwal et al., 2021) |
-| 跑了三个种子，结果稳定 | 所有随机源都影响排名；高方差领域要区间与足够的运行次数 | (Bouthillier et al., 2021; Agarwal et al., 2021) |
-| 模型没见过测试集，分数就公平 | 切分前预处理、重复样本、分组泄漏都会漏信息 | (Kapoor & Narayanan, 2023) |
-| 榜单第一就是最好的模型 | 留出集等价的模型压力测试下迥异；静态榜单会饱和 | (D'Amour et al., 2022; Wang et al., 2018) |
-| 新测试集掉分，说明榜单被过拟合了 | ImageNet 重采后排序稳定，主因是分布偏移 | (Recht et al., 2019) |
-| 用 LLM 打分省事又客观 | 位置、冗长、自我偏好偏置；推理评判力有限 | (Zheng et al., 2023) |
-| 公开基准上的高分等于真实能力 | 训练语料污染可能让高分来自背诵 | (Sainz et al., 2023) |
-| 分数突然跳升，模型涌现了新能力 | 可能是不连续指标的假象 | (Wei et al., 2022b; Schaeffer et al., 2023) |
-| 代码开源了，所以可复现 | 清单只是起点；环境锁定与独立复现才是验证 | (Pineau et al., 2021) |
-| 指标上去了，问题就解决了 | 代理目标被钻空子：奖励黑客与捷径学习 | (Amodei et al., 2016; Geirhos et al., 2020) |
+| A few tenths of a point above baseline is progress | Ask first whether tuning budgets are equal and how large the variance is | (Musgrave et al., 2020; Dodge et al., 2019; Agarwal et al., 2021) |
+| We ran three seeds and the result is stable | Every source of randomness affects rankings; high-variance domains need intervals and enough runs | (Bouthillier et al., 2021; Agarwal et al., 2021) |
+| The model never saw the test set, so the score is fair | Preprocessing before splitting, duplicate samples, and group leakage all leak information | (Kapoor & Narayanan, 2023) |
+| Leaderboard number one is the best model | Models equivalent on the holdout diverge under stress tests; static leaderboards saturate | (D'Amour et al., 2022; Wang et al., 2018) |
+| Dropping on a new test set means the leaderboard was overfit | After ImageNet re-collection the ranking is stable; the main cause is distribution shift | (Recht et al., 2019) |
+| Using an LLM as a scorer is easy and objective | Position, verbosity, and self-preference biases; limited ability to judge reasoning | (Zheng et al., 2023) |
+| A high score on a public benchmark equals real capability | Training-corpus contamination may make the high score come from memorization | (Sainz et al., 2023) |
+| A sudden jump in score means the model emerged a new capability | It may be an artifact of a discontinuous metric | (Wei et al., 2022b; Schaeffer et al., 2023) |
+| The code is open source, so it is reproducible | A checklist is only a starting point; environment locking and independent replication are the verification | (Pineau et al., 2021) |
+| The metric went up, so the problem is solved | Proxy objectives get gamed: reward hacking and shortcut learning | (Amodei et al., 2016; Geirhos et al., 2020) |
 
-## 争议与前沿
+## Disputes and frontier
 
-- **排行榜还要不要**：一派认为公开静态基准是进展可比的前提 (Wang et al., 2018)；另一派指出它必然被
-  博弈、饱和和污染，主张动态或私有测试集与可审计的污染度量 (Sainz et al., 2023)。主流做法是两者
-  都要：公开榜单做迭代，私有集做验收【经验】。
-- **统计工具能替代多少运行次数**：Agarwal et al. (2021) 推荐的四分位均值与分层自助法能减少离群运行
-  对结论的扭曲，但样本极少时置信区间本身也可能覆盖不足。
-- **压力测试怎么标准化**：D'Amour et al. (2022) 主张针对部署场景做压力测试；测试集怎么选、结论怎么
-  跨研究比较，尚无统一规范【经验】。
-- **现实检验的结论有多普遍**：Musgrave et al. (2020) 的实证只在深度度量学习，GAN 的对照研究（见核心
-  观点第 3 条的表外条目）是另一个子领域；"调好参的老基线不输"在多个方向重复出现，但每篇只证明了
-  自己的领域。
+- **Do we still need leaderboards**: one camp holds that public static benchmarks are a precondition for comparable progress (Wang et al., 2018); the other points out that they are inevitably gamed, saturated, and contaminated, and argues for dynamic or private test sets and auditable contamination metrics (Sainz et al., 2023). The mainstream practice is to want both: public leaderboards for iteration, private sets for acceptance [Experience].
+- **How many runs can statistical tools replace**: the interquartile mean and stratified bootstrap recommended by Agarwal et al. (2021) reduce distortion of conclusions by outlier runs, but with very few samples the confidence intervals themselves may under-cover.
+- **How to standardize stress tests**: D'Amour et al. (2022) argue for stress tests tailored to the deployment scenario; how to choose test sets and compare conclusions across studies still lacks a unified standard [Experience].
+- **How general are reality-check conclusions**: the empirical work of Musgrave et al. (2020) covers only deep metric learning, and the GAN comparison study (the off-table entry in core claim 3) is another subfield; “well-tuned old baselines are not beaten” has recurred in several directions, but each paper proves only its own domain.
 
-## 引用边界
+## Citation boundaries
 
-- Agarwal et al. (2021)：针对深度强化学习的高方差设定；统计工具不替代足够的运行次数。要点据通识，
-  未核全文。
-- Bouthillier et al. (2021)：理想是随机化所有变异来源；超大模型上不现实，此时至少承认结论受单一数据
-  划分限制，不夸大微小分数差异。
-- D'Amour et al. (2022)：按 JMLR 版注册，年份写 2022，不是 arXiv 的 2020。
-- Dodge et al. (2019)：画完整预算曲线需要记录全部调参实验；受限时至少说明搜索空间、预算与方差。
-- Kapoor & Narayanan (2023)：两位作者要写全；按 Patterns 版注册，年份写 2023，不是 arXiv 的 2022；
-  审查的 294 篇是被泄漏问题吸引的样本，不能据此推断全领域的泄漏比例，但泄漏分类法有普遍诊断价值。
-- Lipton & Steinhardt (2019)：两位作者；是研究文化的方法论反思，不否定方法创新本身。
-- Musgrave et al. (2020)：实证只在深度度量学习；"不与同等调参的强基线比就不算赢"的警示适用于几乎所有方向。
-- Pineau et al. (2021)：NeurIPS 2019 程序的报告；清单提交不等于可复现。
-- Recht et al. (2019)：只在图像分类同构重采下成立；按 arXiv 注册年份写 2019。
-- Sainz et al. (2023)：精确量化污染受限于语料不透明与记忆、泛化的模糊边界；"公开基准高分不能排除
-  背诵"是评测常识。
-- Wang et al. (2018)：GLUE 按 arXiv 注册年份写 2018，不是 ICLR 的 2019。
-- Zheng et al. (2023)：MT-Bench 与 Chatbot Arena 上的结论；一致度依赖任务与提示，事实核验与复杂证明
-  不能当真值。
-- Geirhos et al. (2020)、Amodei et al. (2016)、Brown et al. (2020)、Wei et al. (2022b)、
-  Schaeffer et al. (2023) 的细则见各自的主题文件。
+- Agarwal et al. (2021): aimed at the high-variance deep reinforcement learning setting; statistical tools do not replace enough runs. Key points are from general knowledge; full text not checked.
+- Bouthillier et al. (2021): the ideal is to randomize all sources of variation; on very large models that is impractical, in which case at least acknowledge that conclusions are limited to a single data split and do not exaggerate tiny score differences.
+- D'Amour et al. (2022): registered to the JMLR version, year written as 2022, not the arXiv 2020.
+- Dodge et al. (2019): plotting a full budget curve requires logging every tuning experiment; when constrained, at least state the search space, budget, and variance.
+- Kapoor & Narayanan (2023): write both authors in full; registered to the Patterns version, year written as 2023, not the arXiv 2022; the 294 papers reviewed are a sample drawn by interest in leakage, so they cannot be used to infer the leakage rate of the whole field, but the leakage taxonomy has general diagnostic value.
+- Lipton & Steinhardt (2019): both authors; a methodological reflection on research culture, not a denial of methodological innovation itself.
+- Musgrave et al. (2020): the empirical work covers only deep metric learning; the warning that “it does not count as a win without comparison to an equally tuned strong baseline” applies to almost every direction.
+- Pineau et al. (2021): a report on the NeurIPS 2019 program; submitting the checklist is not the same as reproducibility.
+- Recht et al. (2019): holds only for isomorphic re-collection in image classification; year written as 2019 per arXiv registration.
+- Sainz et al. (2023): precisely quantifying contamination is limited by corpus opacity and the blurry boundary between memorization and generalization; “a high score on a public benchmark cannot rule out memorization” is evaluation common sense.
+- Wang et al. (2018): GLUE is written as 2018 per arXiv registration, not ICLR's 2019.
+- Zheng et al. (2023): conclusions on MT-Bench and Chatbot Arena; agreement depends on task and prompt, and factual verification and complex proofs cannot be treated as ground truth.
+- For details on Geirhos et al. (2020), Amodei et al. (2016), Brown et al. (2020), Wei et al. (2022b), and Schaeffer et al. (2023), see their respective topic files.

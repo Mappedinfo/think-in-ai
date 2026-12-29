@@ -1,132 +1,90 @@
-# 人机协作：人和 AI 怎么配合
+# Human–AI interaction: how people and AI work together
 
-回答"自动化会不会让人变懒变笨""要不要让人保留最终决定权""用户该多大程度信任 AI""为什么给了 AI 解释
-人反而更差""AI 到底能提效多少""哪些工作会被替代""AI 辅助流程怎么设计"这类问题。用户在设计人机协作流程、
-做 AI 产品交互、评估 AI 工具落地影响、判断工作时读。可解释性与公平性见 `ethics-fairness-safety.md`，
-大模型的能力边界见 `llms.md`。
+Answers questions such as “Does automation make people lazy and dull?”, “Should a human keep the final say?”, “How much should users trust AI?”, “Why do people do worse when given an AI explanation?”, “How much productivity can AI actually add?”, “Which jobs will be replaced?”, and “How should an AI-assisted workflow be designed?” Read it when the user is designing human–AI workflows, designing AI product interactions, evaluating the real-world impact of an AI tool, or judging the future of work. For interpretability and fairness see `ethics-fairness-safety.md`; for large models' capability boundaries see `llms.md`.
 
-## 核心观点
+## Core claims
 
-1. **自动化悖论：自动化程度越高，人越难在需要接管的时刻胜任。** Bainbridge (1983) 指出设计者想用自动化
-   取代有缺陷的操作者，结果却把人留下来处理自动化搞不定的最棘手异常；长期脱离手动控制导致技能退化、
-   警觉下降，于是在最需要人工接管的边缘失效时刻恰恰最难胜任。Endsley (2017) 整合数十年人因研究提出
-   "自动化难题"：系统自主性与可靠性越高，操作者的态势感知越低、越难及时接管；主张用界面设计、自适应
-   自动化与分级控制维持人类的监督能力。设计目标不是把人移出回路，而是让人在回路里保持"有效监督"。
+1. **The automation paradox: the more automated a system is, the harder it is for a person to be competent at the moment takeover is needed.** Bainbridge (1983) pointed out that designers set out to replace flawed operators with automation, yet ended up leaving people to handle the nastiest anomalies automation cannot manage; long spells away from manual control degrade skills and vigilance, so at the edge-case failure moments when human takeover matters most, operators are least competent. Endsley (2017), synthesizing decades of human-factors research, proposes the “automation conundrum”: the more autonomous and reliable the system, the lower the operator's situation awareness and the harder timely takeover becomes; she argues for interface design, adaptive automation, and level-based control to sustain the human's supervisory capacity. The design goal is not to take people out of the loop but to keep them “effectively supervising” within it.
 
-2. **目标是信任校准与恰当依赖，不是最大信任，也不是零信任。** Lee & See (2004) 认为人机协作的核心
-   不是最大化信任，而是让信任与系统真实能力边界匹配，并随系统性能、过程透明度与任务上下文动态演化。
-   Parasuraman & Riley (1997) 把人与自动化的失效分成四种：误用 misuse（过度依赖、自满与自动化偏见）、
-   弃用 disuse（虚警或失信之后不再使用）、滥用 abuse（忽视人因与组织后果）；并主张按信息获取、分析、
-   决策、执行四个认知阶段分级设计自动化。太信任和太不信任都是失败。
+2. **The goal is trust calibration and appropriate reliance, neither maximum trust nor zero trust.** Lee & See (2004) hold that the core of human–AI collaboration is not maximizing trust but matching trust to the system's true capability boundaries, evolving dynamically with system performance, process transparency, and task context. Parasuraman & Riley (1997) divide failures of human–automation interaction into four kinds: misuse (overreliance, complacency, and automation bias), disuse (ceasing to use after false alarms or lost trust), and abuse (ignoring human and organizational consequences); they argue for designing automation by level across four cognitive stages: information acquisition, analysis, decision, and action. Both too much trust and too little trust are failures.
 
-3. **给解释不等于人机互补：解释可能让人更盲目地接受错误建议。** Bansal et al. (2021) 的人机协同决策
-   实验发现：当 AI 准确率与人类相当且提供解释时，用户往往盲目接受 AI 的错误建议，人机团队的准确率反而
-   未能稳定超过人或 AI 单独工作；只给解释而不显式呈现不确定性，不足以实现互补。做法：显式展示置信度与
-   能力边界、设计"该拒答、该转人工"的机制、让用户能便宜地核验。
+3. **Giving explanations is not the same as human–AI complementarity: explanations may make people accept wrong advice more blindly.** The human–AI collaborative decision experiments of Bansal et al. (2021) found that when AI accuracy is comparable to humans' and explanations are provided, users often blindly accept the AI's wrong recommendations, and the team's accuracy fails to reliably exceed either the human or the AI working alone; explanations without explicit uncertainty are not enough for complementarity. What to do: show confidence and capability boundaries explicitly, design mechanisms for “when to refuse, when to hand off to a human”, and make verification cheap for the user.
 
-4. **AI 能力前沿是锯齿状的：任务的表面难度不预示 AI 能否胜任。** Dell'Acqua et al. (2023) 与波士顿
-   咨询合作、对 758 名咨询顾问做实地随机实验：位于前沿之内的 18 项知识任务上，GPT-4 显著提升完成率、
-   速度与质量；在一项表面难度相近却位于前沿之外的商业综合判断任务上，使用 AI 的顾问答对概率反而比不用
-   AI 者低 19 个百分点。边界：单一咨询公司的任务集、工作论文；关键启示是"锯齿状前沿"，不是具体百分比。
-   任务分配要按实测，不按直觉。
+4. **The AI capability frontier is jagged, and a task's surface difficulty does not predict whether AI can handle it.** Dell'Acqua et al. (2023), with Boston Consulting Group, ran a field randomized experiment with 758 consultants: on 18 knowledge tasks inside the frontier, GPT-4 significantly improved completion rate, speed, and quality; on a business judgment task of similar surface difficulty but outside the frontier, consultants using AI were 19 percentage points less likely to be correct than those not using AI. Boundary: a single consulting firm's task set, a working paper; the key lesson is the “jagged frontier”, not the specific percentage. Allocate tasks by measurement, not intuition.
 
-5. **生成式 AI 的实测生产力收益真实存在，而且压缩技能差距。** Noy & Zhang (2023) 对 453 名受过大学
-   教育的职场人士做随机对照实验：使用 ChatGPT 完成中等难度职业写作任务，平均耗时减少 40%、产出质量
-   提高 18%，并显著缩小不同基线水平员工之间的绩效差距。边界：短周期、独立、有明确评分标准的写作任务；
-   未测长期技能退化、多轮组织协同与超出模型能力边界的复杂判断，不能直接外推为所有岗位同等提效。
+5. **Measured productivity gains from generative AI are real, and they compress skill gaps.** Noy & Zhang (2023) ran a randomized controlled experiment with 453 college-educated professionals: using ChatGPT for medium-difficulty professional writing tasks cut average time by 40% and improved output quality by 18%, and significantly narrowed performance gaps between workers with different baseline levels. Boundary: short, independent writing tasks with clear rubrics; not tested are long-term skill degradation, multi-round organizational coordination, and complex judgments beyond the model's capability boundary—do not extrapolate directly to equal gains in every occupation.
 
-6. **自动化同时替代与互补：工作没有被消灭，但岗位结构与收入分配被重塑。** Autor (2015) 借波兰尼悖论
-   （我们知道的比能说出来的多）解释自动化长期为何没消灭大多数工作：机器替代部分常规任务，也通过互补
-   效应提高生产率、扩大对难以显式编码的隐性技能任务的需求；但技术变迁仍深刻重塑岗位结构与收入分配。
-   边界：写于大语言模型爆发之前，"机器难以涉足非例行认知与隐性知识"的假设正受生成式 AI 部分冲击。
+6. **Automation substitutes and complements at once: work has not been destroyed, but job structure and income distribution have been reshaped.** Autor (2015) uses Polanyi's paradox (we know more than we can tell) to explain why automation has not wiped out most work: machines substitute for some routine tasks and, through complementarity, raise productivity and expand demand for tacit-skill tasks that are hard to codify explicitly; yet technological change still profoundly reshapes job structure and income distribution. Boundary: written before the LLM boom; the assumption that “machines can hardly enter non-routine cognitive and tacit-knowledge tasks” is being partly challenged by generative AI.
 
-7. **以人为本的 AI 不是"少自动化换控制"的取舍，而是二维设计空间。** Shneiderman (2022) 反驳"追求高
-   自动化就必须牺牲人类控制"的假二分法，主张同时追求高人类控制与高计算机自动化，并以独立审计、安全
-   文化与可靠工程治理作为落地支柱。边界：偏宏观理念与治理呼吁，具体生成式交互机制与组织流程仍需实证。
+7. **Human-centered AI is not a trade-off of “less automation for control” but a two-dimensional design space.** Shneiderman (2022) rejects the false dichotomy that pursuing high automation requires sacrificing human control, arguing for high human control and high computer automation together, supported by independent audits, a safety culture, and reliable engineering governance. Boundary: leaned toward macro-level concepts and governance calls; concrete generative interaction mechanisms and organizational processes still need empirical work.
 
-8. **交互设计有可检验的准则，不是品味问题。** Amershi et al. (2019) 综合 20 余年人机交互研究并通过
-   大规模用户评测验证，提炼 18 条"人机交互设计准则"，覆盖初始预期设定、交互中情境反馈、出错时容错
-   纠偏、随时间演进学习四个阶段。边界：偏消费级与通用交互设计；高风险专业决策与开放生成对话仍要结合
-   领域风险评估与专门评测。做 AI 产品可以拿它当检查表：明确能力边界、支持纠错与撤销、随时间学习。
+8. **Interaction design has testable guidelines; it is not a matter of taste.** Amershi et al. (2019) synthesized over 20 years of human–AI interaction research and validated the result through large-scale user evaluations, distilling 18 “guidelines for human–AI interaction” across four phases: setting initial expectations, contextual feedback during interaction, error tolerance and recovery, and learning over time. Boundary: oriented to consumer and general interaction design; high-stakes professional decisions and open-ended generative dialogue still require domain risk assessment and dedicated evaluation. AI products can use the list as a checklist: state capability boundaries, support correction and undo, and learn over time.
 
-## 给建议时怎么用
+## How to use this when giving advice
 
-**设计人机协作流程**
-- 按认知阶段分配功能：信息获取、分析、决策、执行各环节分别决定自动还是人工 (Parasuraman & Riley, 1997)。
-- 保留人在回路练习：别让操作员长期脱离手动控制，否则接管时最不胜任 (Bainbridge, 1983; Endsley, 2017)。
-- 让 AI 显式呈现置信度与能力边界，并给"拒答、转人工"的出口 (Bansal et al., 2021; Lee & See, 2004)。
-- 只给解释不够：要同时设计不确定性展示、核验成本与复核流程 (Bansal et al., 2021)。
-- 可撤销、可纠错、可追溯：对照 18 条准则的四个阶段逐项检查 (Amershi et al., 2019)。
-- 用二维思路：在提高自动化的同时提高人类控制与可审计性 (Shneiderman, 2022)。
+**Designing human–AI collaboration workflows**
+- Allocate function by cognitive stage: decide automation or human involvement separately for information acquisition, analysis, decision, and action (Parasuraman & Riley, 1997).
+- Keep people in the loop for practice: do not let operators go long without manual control, or they will be least competent at takeover (Bainbridge, 1983; Endsley, 2017).
+- Have the AI explicitly show confidence and capability boundaries, and provide exits for “refuse, hand off to a human” (Bansal et al., 2021; Lee & See, 2004).
+- Explanations alone are not enough: also design uncertainty display, verification cost, and review processes (Bansal et al., 2021).
+- Undoable, correctable, traceable: check item by item against the four phases of the 18 guidelines (Amershi et al., 2019).
+- Use the two-dimensional lens: raise human control and auditability while raising automation (Shneiderman, 2022).
 
-**信任校准**
-- 把"依赖是否与能力匹配"当指标：误用、弃用、滥用四类失效分开看 (Parasuraman & Riley, 1997)。
-- 透明度、过程信息与任务上下文一起设计；信任是动态的，不是一次性的 UI 文案 (Lee & See, 2004)。
-- 高风险场景别只给结论：陈述适用条件与已知失败模式 (Amershi et al., 2019)。
-- 【经验】生成式助手的拟人化会放大过度信任，输出核验成本也成为新风险；Parasuraman & Riley (1997) 的
-  四类失效来自传统规则型自动化，要按新形态重新检查。
+**Trust calibration**
+- Measure “does reliance match capability”: examine the four failure types—misuse, disuse, abuse—separately (Parasuraman & Riley, 1997).
+- Design transparency, process information, and task context together; trust is dynamic, not one-off UI copy (Lee & See, 2004).
+- In high-stakes settings, do not give only conclusions: state the conditions of applicability and known failure modes (Amershi et al., 2019).
+- [Experience] Anthropomorphizing generative assistants amplifies overtrust, and the cost of verifying outputs becomes a new risk; the failure typology of Parasuraman & Riley (1997) comes from traditional rule-based automation and must be re-examined for the new form.
 
-**评估一次 AI 工具落地**
-- 按任务实测，不按"看起来难不难"分配 (Dell'Acqua et al., 2023)；找出前沿之内的任务先上。
-- 测基线差异：提效可能集中在低基线员工，产生技能压缩 (Noy & Zhang, 2023)。
-- 质量与速度一起测，不只看耗时 (Noy & Zhang, 2023)。
-- 评估长期风险：技能退化与监督能力流失 (Bainbridge, 1983; Endsley, 2017)；短期实验测不出这些。
-- 【经验】做对照：同任务、随机分配用与不用 AI、预先注册指标。
+**Evaluating an AI tool deployment**
+- Measure by task, not by “does it look hard” (Dell'Acqua et al., 2023); find the tasks inside the frontier and start there.
+- Measure baseline differences: gains may concentrate among lower-baseline workers, producing skill compression (Noy & Zhang, 2023).
+- Measure quality and speed together, not just time (Noy & Zhang, 2023).
+- Assess long-term risks: skill degradation and loss of supervisory capacity (Bainbridge, 1983; Endsley, 2017); short-term experiments cannot detect these.
+- [Experience] Run a control: same task, random assignment to AI versus no AI, pre-registered metrics.
 
-**判断"AI 会不会取代这份工作"**
-- 把职业拆成任务，别整职判断：自动化替代部分任务、互补放大另一些 (Autor, 2015)。
-- 非例行认知与隐性知识任务此前最难自动化，但生成式 AI 正部分冲击这个边界 (Autor, 2015)。
-- 实测证据是任务级的短期提效 (Noy & Zhang, 2023; Dell'Acqua et al., 2023)，不是职业级替代。
+**Judging “will AI replace this job”**
+- Break occupations into tasks instead of judging whole jobs: automation substitutes for some tasks and complements and amplifies others (Autor, 2015).
+- Non-routine cognitive and tacit-knowledge tasks were previously the hardest to automate, but generative AI is partly pressing on that boundary (Autor, 2015).
+- Measured evidence is task-level, short-term productivity gain (Noy & Zhang, 2023; Dell'Acqua et al., 2023), not occupation-level replacement.
 
-**做 AI 产品交互**
-- 明确能力边界与预期 (Amershi et al., 2019)；首次使用、错误状态、纠错路径都要设计。
-- 支持撤销、修正与反馈，并让系统随时间适应用户 (Amershi et al., 2019)。
-- 高风险领域：把"最终决定权在人"写进流程，而不是只改提示 (Shneiderman, 2022)。
+**Designing AI product interactions**
+- Make capability boundaries and expectations explicit (Amershi et al., 2019); design first use, error states, and correction paths.
+- Support undo, correction, and feedback, and let the system adapt to the user over time (Amershi et al., 2019).
+- High-stakes domains: write “the human has the final say” into the process, not just into the prompt (Shneiderman, 2022).
 
-## 常见误区
+## Common misconceptions
 
-| 常见说法 | 学科内怎么看 | 依据 |
+| Common claim | What the discipline says | Basis |
 |---|---|---|
-| 自动化越高，人越轻松 | 人被留下处理最难情况，技能退化、警觉下降 | (Bainbridge, 1983; Endsley, 2017) |
-| 让用户信任 AI 是目标 | 目标是恰当依赖与信任校准；过度信任与不信任都失败 | (Lee & See, 2004; Parasuraman & Riley, 1997) |
-| 把解释给用户，人机就能互补 | 解释可能让人盲目接受错误建议 | (Bansal et al., 2021) |
-| 简单的任务 AI 一定行，难的不行 | 能力前沿是锯齿状的，表面难度不预示 | (Dell'Acqua et al., 2023) |
-| 上了 AI 就按比例提效 | 实测收益集中在特定任务，还压缩了技能差距 | (Noy & Zhang, 2023) |
-| AI 会取代整个职业，或对工作没影响 | 替代与互补并行，重塑任务结构与收入分配 | (Autor, 2015) |
-| 要人类控制就得降低自动化 | 二维设计空间：高自动化与高人类控制可兼得 | (Shneiderman, 2022) |
-| 交互设计是品味问题 | 18 条经大规模用户评测验证的准则 | (Amershi et al., 2019) |
-| 出问题操作员再接管就行 | 接管时刻恰是态势感知最低、最难胜任的时刻 | (Endsley, 2017; Bainbridge, 1983) |
-| 培训到位就能保持警觉 | 长期脱离手动控制导致技能退化 | (Bainbridge, 1983) |
+| More automation makes people's lives easier | People are left with the hardest cases; skills degrade and vigilance drops | (Bainbridge, 1983; Endsley, 2017) |
+| Making users trust AI is the goal | The goal is appropriate reliance and trust calibration; both overtrust and distrust fail | (Lee & See, 2004; Parasuraman & Riley, 1997) |
+| Give users explanations and human–AI will be complementary | Explanations may make people blindly accept wrong advice | (Bansal et al., 2021) |
+| AI can always do easy tasks and cannot do hard ones | The capability frontier is jagged; surface difficulty does not predict success | (Dell'Acqua et al., 2023) |
+| Adopting AI yields proportional productivity gains | Measured gains concentrate in specific tasks and compress skill gaps | (Noy & Zhang, 2023) |
+| AI will replace whole occupations, or has no effect on work | Substitution and complementarity run in parallel, reshaping task structure and income distribution | (Autor, 2015) |
+| Human control means less automation | A two-dimensional design space: high automation and high human control can coexist | (Shneiderman, 2022) |
+| Interaction design is a matter of taste | 18 guidelines validated through large-scale user evaluation | (Amershi et al., 2019) |
+| When something goes wrong, the operator can just take over | The moment of takeover is exactly when situation awareness is lowest and competence hardest | (Endsley, 2017; Bainbridge, 1983) |
+| Good training is enough to maintain vigilance | Long spells away from manual control cause skill degradation | (Bainbridge, 1983) |
 
-## 争议与前沿
+## Disputes and frontier
 
-- **功能分配：自动、人在回路还是人在环上**：Shneiderman (2022) 主张同时追求高自动化与高人类控制；
-  Endsley (2017) 主张自适应自动化与分级控制；Bainbridge (1983) 提醒别把人当永不出错的接管者。这是
-  规范争论，取决于失效代价与领域约束【经验】。
-- **生成式 AI 的提效能外推多远**：Noy & Zhang (2023) 与 Dell'Acqua et al. (2023) 都是短周期任务级
-  实验；长期技能退化、组织学习与超出前沿的任务没有定论。Autor (2015) 的"隐性知识难自动化"边界正被
-  检验。前沿，初步证据。
-- **态势感知概念能否迁移到知识工作**：Endsley (2017) 的结论来自航空、驾驶与过程控制；迁移到 LLM
-  协作需要重新界定"态势感知"与可审计交互，尚无成熟量表【经验】。
-- **信任校准怎么落地**：Lee & See (2004) 要求系统准确传达置信度与能力边界，但置信度表达本身失准或
-  界面诱导服从时，展示更多信息也未必减少误依赖【经验】。
-- **工作未来两派**：Autor (2015) 的互补论强调机器扩大对隐性技能任务的需求；另一派认为生成式 AI 正在
-  冲击"隐性知识难自动化"的边界 (Dell'Acqua et al., 2023; Noy & Zhang, 2023)。两边的证据都还是任务
-  级的，别把任何一方的外推当定论。
+- **Function allocation: automated, human-in-the-loop, or human-on-the-loop**: Shneiderman (2022) argues for high automation and high human control together; Endsley (2017) argues for adaptive automation and level-based control; Bainbridge (1983) warns against treating people as infallible takers-over. This is a normative debate that depends on the cost of failure and domain constraints [Experience].
+- **How far generative AI's productivity gains extrapolate**: Noy & Zhang (2023) and Dell'Acqua et al. (2023) are both short-duration, task-level experiments; long-term skill degradation, organizational learning, and tasks beyond the frontier are unsettled. The boundary that Autor (2015) drew around “tacit knowledge is hard to automate” is being tested. Frontier, preliminary evidence.
+- **Can situation awareness transfer to knowledge work**: The conclusions of Endsley (2017) come from aviation, driving, and process control; transferring them to LLM collaboration requires redefining “situation awareness” and auditable interaction, and there is no mature scale yet [Experience].
+- **How to operationalize trust calibration**: Lee & See (2004) require the system to communicate confidence and capability boundaries accurately, but when confidence displays are themselves inaccurate or the interface induces compliance, showing more information may not reduce misplaced reliance [Experience].
+- **Two camps on the future of work**: The complementarity view of Autor (2015) stresses that machines expand demand for tacit-skill tasks; the other camp holds that generative AI is pressing on the “tacit knowledge is hard to automate” boundary (Dell'Acqua et al., 2023; Noy & Zhang, 2023). Both sides' evidence is still task-level; do not treat either extrapolation as settled.
 
-## 引用边界
+## Citation boundaries
 
-- Bainbridge (1983)：源自工业过程控制与航空驾驶经验；适用于现代 AI 辅助，但应对之道是保持人在回路
-  练习、透明状态反馈与恰当功能分配，不是退回纯手工。
-- Endsley (2017)：基于航空、驾驶与过程控制的总结；迁移到知识工作与大模型协作需重新界定态势感知。
-- Lee & See (2004)：目标不是最大信任而是恰当依赖；若置信度表达失准或界面诱导服从，展示更多信息也
-  不一定减少误依赖。
-- Parasuraman & Riley (1997)：基于传统规则型自动化与人因实验；在拟人化、概率生成式助手时代，过度
-  信任与输出核验成本比虚警率更突出。
-- Bansal et al. (2021)：实验是特定分类决策场景（影评、啤酒评分、画像判断）；高风险、代价不对称场景
-  下解释的作用可能不同，但"给解释 ≠ 人机互补"是核心教训。
-- Dell'Acqua et al. (2023)：单一咨询公司任务集的工作论文；启示是锯齿状前沿，不是 19 个百分点本身。
-- Noy & Zhang (2023)：短周期、独立、有明确评分标准的写作任务；不能外推为所有岗位同等提效。
-- Autor (2015)：成文于大语言模型之前，隐性知识难自动化的边界假设正受生成式 AI 冲击。
-- Shneiderman (2022)：宏观理念与治理框架，缺具体生成式交互机制的定量对照实验。
-- Amershi et al. (2019)：18 条准则偏消费级与通用交互设计；高风险专业决策与开放对话需领域评测补充。
+- Bainbridge (1983): drawn from industrial process control and aviation experience; applicable to modern AI assistance, but the remedy is keeping people in the loop for practice, transparent status feedback, and appropriate function allocation—not retreating to purely manual work.
+- Endsley (2017): a synthesis based on aviation, driving, and process control; transferring it to knowledge work and LLM collaboration requires redefining situation awareness.
+- Lee & See (2004): the goal is appropriate reliance, not maximum trust; if confidence displays are inaccurate or the interface induces compliance, showing more information does not necessarily reduce misplaced reliance.
+- Parasuraman & Riley (1997): based on traditional rule-based automation and human-factors experiments; in the era of anthropomorphized, probabilistic generative assistants, overtrust and output-verification costs stand out more than false-alarm rates.
+- Bansal et al. (2021): the experiments use specific classification decision settings (film reviews, beer ratings, profile judgments); in high-stakes, asymmetric-cost settings the role of explanations may differ, but “explanation ≠ complementarity” is the core lesson.
+- Dell'Acqua et al. (2023): a working paper on one consulting firm's task set; the lesson is the jagged frontier, not the 19 percentage points themselves.
+- Noy & Zhang (2023): short, independent writing tasks with clear rubrics; cannot be extrapolated to equal gains in every occupation.
+- Autor (2015): written before LLMs; the boundary assumption that tacit knowledge is hard to automate is being challenged by generative AI.
+- Shneiderman (2022): macro-level concepts and a governance framework; lacks quantitative controlled experiments on concrete generative interaction mechanisms.
+- Amershi et al. (2019): the 18 guidelines lean toward consumer and general interaction design; high-stakes professional decisions and open-ended dialogue need supplementary domain evaluation.

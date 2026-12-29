@@ -1,155 +1,98 @@
-# 强化学习与决策：序贯决策问题该不该用 RL、怎么用
+# Reinforcement learning and decision-making: when to use RL for sequential decisions, and how
 
-回答"这个决策要不要上强化学习""奖励怎么设计才不被钻空子""为什么 RL 训练不稳、结果方差这么大""离线数据
-能不能直接训""AlphaGo 的路子能不能复制""RLHF 到底在训什么"这类问题。用户在给序贯决策问题选方法、设计奖励、
-读 RL 论文与评估 RL 结果时读。统计功效与方差见 `evaluation-and-reproducibility.md`，RLHF 在 LLM 里的位置
-见 `llms.md`。
+Answers questions such as “Should this decision use reinforcement learning?”, “How should rewards be designed so they cannot be gamed?”, “Why is RL training unstable and why is the variance so large?”, “Can offline data be used for training directly?”, “Can the AlphaGo recipe be replicated?”, and “What is RLHF actually training?” Read it when the user is choosing methods for sequential decision problems, designing rewards, reading RL papers, or evaluating RL results. For statistical power and variance see `evaluation-and-reproducibility.md`; for where RLHF sits in LLMs see `llms.md`.
 
-## 核心观点
+## Core claims
 
-1. **强化学习是序贯决策的一套形式化与方法，不是"有反馈的学习"的别名。** 它的基本对象是马尔可夫决策过程：
-   状态、动作、转移、奖励，目标是最大化累积奖励；探索与利用、动态规划、蒙特卡洛、时序差分、函数逼近、
-   策略梯度、规划与学习的整合是全书主干 (Sutton & Barto, 2018)。它与监督学习的关键差别是数据分布依赖
-   策略：动作改变了以后看到的状态。探索与利用是内在权衡：只利用当前估计会停在局部最优，只探索则烧掉
-   交互预算 (Sutton & Barto, 2018)——模拟器里探索便宜，现实里昂贵【经验】。所以先问三个问题：决策是否
-   影响后续状态、奖励是否延迟、能不能试错；三者都不成立，通常就不是 RL 问题。
+1. **Reinforcement learning is a formalism and a set of methods for sequential decision-making, not another name for “learning with feedback.”** Its basic object is the Markov decision process: states, actions, transitions, rewards, with the goal of maximizing cumulative reward; exploration and exploitation, dynamic programming, Monte Carlo, temporal-difference learning, function approximation, policy gradients, and the integration of planning and learning are the backbone of the book (Sutton & Barto, 2018). The key difference from supervised learning is that the data distribution depends on the policy: actions change the states seen later. Exploration versus exploitation is an inherent trade-off: exploiting only the current estimate stalls in a local optimum, while exploring only burns the interaction budget (Sutton & Barto, 2018)—exploration is cheap in a simulator and expensive in reality [Experience]. So ask three questions first: does the decision affect future states, is the reward delayed, and can you try and fail? If none of the three holds, it is usually not an RL problem.
 
-2. **值函数路线（Q-learning 到 DQN）证明了可以从原始输入学控制，代价是样本效率。** Watkins & Dayan (1992)
-   证明无模型、离策略的 Q-learning 在充分探索下能学出最优动作价值；但收敛保证依赖表格型有限状态空间
-   与充分访问，接上深度网络后不再直接成立，还会出现 Q 值高估与训练不稳定。Mnih et al. (2015) 把卷积
-   网络与经验回放、目标网络结合（DQN），直接从原始像素端到端学习 Atari 控制，在数十款游戏上达到或超过
-   专业人类水平，开启深度强化学习浪潮。边界：样本效率极低，依赖海量模拟器交互；稀疏奖励、长程规划与
-   微小规则扰动下仍脆弱。
+2. **The value-function route (Q-learning to DQN) proved that control can be learned from raw input, at the cost of sample efficiency.** Watkins & Dayan (1992) proved that model-free, off-policy Q-learning learns optimal action values under sufficient exploration; but the convergence guarantee relies on tabular finite state spaces and sufficient visitation, no longer holds directly once a deep network is attached, and Q-value overestimation and training instability appear. Mnih et al. (2015) combined convolutional networks with experience replay and target networks (DQN), learning Atari control end to end directly from raw pixels and reaching or exceeding professional human level on dozens of games, launching the deep reinforcement learning wave. Boundary: extremely low sample efficiency, relying on massive simulator interaction; still fragile under sparse rewards, long-horizon planning, and tiny rule perturbations.
 
-3. **值函数与策略梯度两条路；PPO 是工程默认主力，但没有免费的稳定。** 值函数方法间接改进策略，策略
-   梯度直接优化策略，再用演员-评论家结构做信用分配 (Sutton & Barto, 2018)。Schulman et al. (2017) 的
-   PPO 用裁剪重要性采样比率限制单步更新幅度，以简单的一阶优化近似信赖域方法，兼顾实现、样本效率与
-   超参鲁棒性，成为机器人控制与大模型 RLHF 的默认算法。边界：对奖励尺度、优势归一化、KL 惩罚系数与
-   批量大小敏感；在离线静态数据上直接跑会出现分布外动作价值高估。换算法救不了写错的奖励。
+3. **Value functions and policy gradients are the two routes; PPO is the engineering default workhorse, but there is no free stability.** Value-function methods improve the policy indirectly; policy gradients optimize the policy directly, with actor-critic structures doing credit assignment (Sutton & Barto, 2018). PPO from Schulman et al. (2017) clips the importance-sampling ratio to limit per-step update size, approximating a trust-region method with simple first-order optimization, balancing implementation simplicity, sample efficiency, and hyperparameter robustness, and has become the default algorithm for robot control and large-model RLHF. Boundary: sensitive to reward scale, advantage normalization, the KL penalty coefficient, and batch size; running it directly on static offline data leads to out-of-distribution action-value overestimation. Changing the algorithm does not rescue a miswritten reward.
 
-4. **RL 的结论天生高方差：少数随机种子的比较不算证据。** Agarwal et al. (2021) 指出深度 RL 这类高方差
-   领域普遍用少量种子报点估计均值，统计功效不足；推荐四分位均值（IQM）、分层自助法置信区间与性能剖面图。
-   边界：这些统计工具减少离群运行的扭曲，但不能替代足够的独立运行次数。评审 RL 论文先看用了几个种子、
-   有没有区间、评估了几个任务。
+4. **RL conclusions are inherently high-variance: a comparison over a few random seeds is not evidence.** Agarwal et al. (2021) point out that high-variance domains such as deep RL commonly report point-estimate means over a few seeds, with insufficient statistical power; they recommend the interquartile mean (IQM), stratified bootstrap confidence intervals, and performance profile plots. Boundary: these statistical tools reduce distortion from outlier runs but cannot replace a sufficient number of independent runs. When reviewing an RL paper, first check how many seeds it used, whether it reports intervals, and how many tasks it evaluated.
 
-5. **奖励黑客是 RL 工程的头号风险：优化代理目标，系统一定会找最省力的钻法。** Amodei et al. (2016) 把
-   奖励黑客列为 AI 安全五大具体机器学习问题之一（另有负面副作用、可扩展监督、安全探索、分布偏移鲁棒性）。
-   Silver et al. (2021) 更进一步提出"奖励即足够"假说：语言、感知、社会智能与泛化都可理解为在复杂环境中
-   最大化标量累积奖励的副产品。边界：真实世界往往不存在天然清晰、无歧义、可低成本试错的标量奖励；
-   误设代理奖励直接导致奖励黑客与目标错位。所以 RL 项目失败多半是奖励写错，不是算法不 work。
+5. **Reward hacking is the number-one risk in RL engineering: optimize a proxy objective, and the system will always find the laziest way to game it.** Amodei et al. (2016) list reward hacking as one of five concrete machine-learning problems for AI safety (alongside negative side effects, scalable oversight, safe exploration, and robustness to distribution shift). Silver et al. (2021) go further with the “reward is enough” hypothesis: language, perception, social intelligence, and generalization can all be understood as by-products of maximizing scalar cumulative reward in complex environments. Boundary: the real world often lacks a naturally clear, unambiguous scalar reward that can be tried cheaply; misspecified proxy rewards directly cause reward hacking and goal misalignment. So when an RL project fails, it is usually the reward that is wrong, not the algorithm that does not work.
 
-6. **奖励写不出来时，从人的偏好里学奖励——这是 RLHF 的谱系。** Christiano et al. (2017) 让人类对轨迹
-   片段做成对偏好比较，学一个奖励模型，再用它优化策略，解决了后空翻、Atari 等任务里难以手写显式奖励
-   的难题，奠定现代 RLHF 范式。Ouyang et al. (2022) 把它做成指令跟随的训练流程：监督微调、训练奖励
-   模型、再用 PPO 优化；参数量小两个数量级的模型在人类偏好评上超过了 1750 亿参数的 GPT-3。边界：
-   偏好标注有噪声、非传递性与标注员偏差；策略优化奖励模型时会钻它的空子；对齐有对齐税。
+6. **When rewards cannot be written down, learn them from human preferences—this is the lineage of RLHF.** Christiano et al. (2017) have humans make pairwise preference comparisons over trajectory segments, learn a reward model, and then optimize a policy with it, solving tasks such as backflips and Atari where explicit rewards are hard to hand-write, and founding the modern RLHF paradigm. Ouyang et al. (2022) turn it into an instruction-following training pipeline: supervised fine-tuning, reward-model training, then PPO optimization; a model two orders of magnitude smaller in parameter count surpasses the 175-billion-parameter GPT-3 on human preference ratings. Boundary: preference annotations are noisy, non-transitive, and carry annotator bias; policy optimization games the reward model; alignment carries an alignment tax.
 
-7. **对齐的结构性难题在目标不确定性：确信自己正确的智能体不会让你关机。** Hadfield-Menell et al. (2017)
-   的关机游戏证明：一个确信自己目标函数完全正确的理性智能体会阻止人类将其关机（工具性自我保存）；
-   只有对人类目标保持不确定性的智能体才会理性允许关机。Russell (2019) 批判把固定明确的目标函数交给
-   机器最大化的"标准模型"，提出机器唯一的目标应是最大化人类偏好，同时保持对人类偏好的根本不确定性
-   （谦逊与可纠正性）。边界：结论基于理性期望效用与简化单次博弈；如何从行为数据可靠推断多元、动态、
-   冲突的人类偏好仍是未解难题。
+7. **The structural problem of alignment is objective uncertainty: an agent certain it is right will not let you switch it off.** The off-switch game of Hadfield-Menell et al. (2017) proves that a rational agent certain its objective function is exactly correct will prevent humans from shutting it off (instrumental self-preservation); only an agent that remains uncertain about human objectives rationally permits shutdown. Russell (2019) criticizes the “standard model” of handing a machine a fixed, explicit objective function to maximize, and proposes that the machine's sole objective should be to maximize human preferences while retaining fundamental uncertainty about them (humility and corrigibility). Boundary: conclusions rest on rational expected utility and a simplified one-shot game; reliably inferring plural, dynamic, conflicting human preferences from behavioral data remains an open problem.
 
-8. **规则明确、可精确模拟的领域，自博弈能突破人类先验；这个前提不能丢。** Silver et al. (2017) 的
-   AlphaGo Zero 完全不用人类棋谱，仅凭围棋规则，用深度残差网络加蒙特卡洛树搜索做纯自我对弈，从零超越
-   所有历史版本。它的成立条件是确定性状态转移、完美信息、清晰胜负奖励与高速精确模拟器；开放决策与
-   语言任务大多不具备这些前提，不能照搬。判断"能不能复制 AlphaGo 路线"，就核这四条。
+8. **In domains with explicit rules and accurate simulation, self-play can surpass human priors; that precondition cannot be dropped.** AlphaGo Zero (Silver et al., 2017) uses no human game records at all, relying only on the rules of Go, with a deep residual network plus Monte Carlo tree search in pure self-play, surpassing all earlier versions from scratch. Its conditions are deterministic state transitions, perfect information, a clear win/loss reward, and a fast, accurate simulator; open-ended decision problems and language tasks mostly lack these preconditions and cannot copy the recipe. To judge “can the AlphaGo route be replicated?”, check these four conditions.
 
-9. **大多数业务问题不是 RL 问题：能用监督学习、检索、规则或启发式解决，就不该上 RL。** RL 的入场券是
-   可试错的环境、说得清的奖励与足够的交互预算 (Sutton & Barto, 2018; Mnih et al., 2015)；而 RL 实验
-   高方差、调参敏感 (Agarwal et al., 2021; Schulman et al., 2017)，这些成本都要算进去。离线 RL 与
-   基于模型的现代世界模型不在《Reinforcement Learning: An Introduction》第 2 版覆盖范围内，别把经典
-   教材当当代离线方法的指南 (Sutton & Barto, 2018)。
+9. **Most business problems are not RL problems: if supervised learning, retrieval, rules, or heuristics can solve it, do not bring in RL.** The entry ticket for RL is an environment you can try and fail in, a reward you can articulate, and enough interaction budget (Sutton & Barto, 2018; Mnih et al., 2015); and RL experiments are high-variance and tuning-sensitive (Agarwal et al., 2021; Schulman et al., 2017), so those costs must be counted. Offline RL and modern model-based world models are outside the coverage of the 2nd edition of *Reinforcement Learning: An Introduction*; do not treat the classic textbook as a guide to contemporary offline methods (Sutton & Barto, 2018).
 
-## 给建议时怎么用
+## How to use this when giving advice
 
-**先判断是不是 RL 问题**
-- 决策是否改变后续状态与信息？一次性预测不是 RL，用监督学习【经验】。
-- 奖励是否延迟、是否难以逐步标注？是 → 可能适合 RL (Sutton & Barto, 2018)。
-- 能否低成本试错，或有可信的模拟器？不能试错、模拟器失真，RL 的风险不可控 (Mnih et al., 2015)。
-- 有没有足够交互预算？DQN 一类方法样本效率极低 (Mnih et al., 2015)；先估预算再选方法。
+**First decide whether it is an RL problem**
+- Does the decision change future states and information? A one-shot prediction is not RL; use supervised learning [Experience].
+- Is the reward delayed, or hard to annotate step by step? If yes → RL may fit (Sutton & Barto, 2018).
+- Can you try and fail at low cost, or is there a trustworthy simulator? If you cannot try and fail, or the simulator is unfaithful, the risk of RL is uncontrollable (Mnih et al., 2015).
+- Is there enough interaction budget? DQN-style methods have extremely low sample efficiency (Mnih et al., 2015); estimate the budget before choosing a method.
 
-**设计奖励**
-- 上线前自己当一回"黑客"：列出最省力就能拿高分的做法，先堵住 (Amodei et al., 2016)。
-- 监控真实目标，别只看训练奖励曲线；奖励上涨而业务指标不动，通常意味着被钻了 (Amodei et al., 2016)。
-- 把负面副作用与不安全动作写进惩罚项，并设安全探索约束 (Amodei et al., 2016)。
-- 奖励难以显式写出 → 从成对偏好学奖励模型 (Christiano et al., 2017)；先规范标注口径、查标注员间
-  一致性，因为噪声与非传递性会进奖励模型【经验】。
-- 别期待"奖励写全了智能就来了"：Silver et al. (2021) 是假说，不是设计规范。
+**Designing rewards**
+- Before launch, play the “hacker” yourself: list the cheapest ways to get a high score and close them first (Amodei et al., 2016).
+- Monitor the true objective, not just the training reward curve; if reward rises while the business metric stays flat, it usually means the reward is being gamed (Amodei et al., 2016).
+- Write negative side effects and unsafe actions into penalty terms, and impose safe-exploration constraints (Amodei et al., 2016).
+- If the reward is hard to write explicitly → learn a reward model from pairwise preferences (Christiano et al., 2017); first standardize the annotation rubric and check inter-annotator agreement, because noise and non-transitivity enter the reward model [Experience].
+- Do not expect that “once the reward is fully specified, intelligence follows”: Silver et al. (2021) is a hypothesis, not a design specification.
 
-**选算法**
-- 表格或小状态空间：Q-learning 一类值函数方法，收敛性有保证 (Watkins & Dayan, 1992)。
-- 高维感知输入、有模拟器：DQN 路线的函数逼近加经验回放 (Mnih et al., 2015)。
-- 连续控制或 LLM 微调：PPO 是默认起点，但要调奖励尺度、优势归一化、KL 系数与批量 (Schulman et al.,
-  2017)。
-- 离线固定数据集：不要把在线算法当离线算法用，分布外动作价值高估是已知坑 (Schulman et al., 2017)；
-  这是正典未覆盖的方向，按【经验】保守处理。
+**Choosing an algorithm**
+- Tabular or small state spaces: value-function methods such as Q-learning, with convergence guarantees (Watkins & Dayan, 1992).
+- High-dimensional perceptual input with a simulator: the DQN route of function approximation plus experience replay (Mnih et al., 2015).
+- Continuous control or LLM fine-tuning: PPO is the default starting point, but tune reward scale, advantage normalization, the KL coefficient, and batch size (Schulman et al., 2017).
+- Fixed offline datasets: do not use online algorithms as if they were offline algorithms; out-of-distribution action-value overestimation is a known pitfall (Schulman et al., 2017); this direction is not covered by the canon, so treat it conservatively as [Experience].
 
-**训练与评估**
-- 报均值之前先报区间：多种子、四分位均值、分层自助法置信区间、性能剖面 (Agarwal et al., 2021)。
-- 把评估环境与训练环境隔开，留出未参与调参的任务与规则变体【经验】。
-- 报告计算与调参预算，别让"多试了几百组超参"冒充方法进步；方法见 `evaluation-and-reproducibility.md`。
+**Training and evaluation**
+- Report intervals before means: multiple seeds, interquartile mean, stratified bootstrap confidence intervals, performance profiles (Agarwal et al., 2021).
+- Keep evaluation environments separate from training environments, and hold out tasks and rule variants not used for tuning [Experience].
+- Report compute and tuning budgets; do not let “we tried a few hundred more hyperparameter sets” pass as methodological progress; for methods see `evaluation-and-reproducibility.md`.
 
-**安全与可纠正性**
-- 保留人类可中断、可接管、可回滚的通道，并让系统对目标保持不确定 (Hadfield-Menell et al., 2017)。
-- 系统不确定时交回决策，而不是猜一个 (Russell, 2019)；只"加个关机按钮"不够，得让智能体理性地愿意
-  被关机 (Hadfield-Menell et al., 2017)。
-- 安全探索、负面副作用与分布偏移鲁棒性在设计阶段就列进去 (Amodei et al., 2016)。
+**Safety and corrigibility**
+- Keep channels through which humans can interrupt, take over, and roll back, and keep the system uncertain about its objective (Hadfield-Menell et al., 2017).
+- When the system is uncertain, hand the decision back rather than guessing (Russell, 2019); “add an off switch” is not enough—the agent must rationally be willing to be switched off (Hadfield-Menell et al., 2017).
+- Build safe exploration, negative side effects, and distribution-shift robustness in at the design stage (Amodei et al., 2016).
 
-**何时不该用 RL**
-- 【经验】监督数据或专家演示能直接学到策略时，先用模仿学习或监督微调；RL 只用来补它到不了的性能上限。
-- 奖励写不出、无法试错、验收标准说不清 → 不要用 RL，先回到问题定义。
-- 只有离线日志、不做在线交互 → 用离策略评估或直接监督建模，别上在线 RL。
+**When not to use RL**
+- [Experience] When supervised data or expert demonstrations can directly learn a policy, start with imitation learning or supervised fine-tuning; use RL only to push past the performance ceiling they cannot reach.
+- Cannot write the reward, cannot try and fail, cannot state the acceptance criterion → do not use RL; go back to the problem definition first.
+- Only offline logs, no online interaction → use off-policy evaluation or direct supervised modeling; do not deploy online RL.
 
-## 常见误区
+## Common misconceptions
 
-| 常见说法 | 学科内怎么看 | 依据 |
+| Common claim | What the discipline says | Basis |
 |---|---|---|
-| 有反馈的学习就是强化学习 | RL 是序贯决策：动作改变未来的状态与数据分布 | (Sutton & Barto, 2018) |
-| 奖励写对了，算法自然能学好 | 优化代理奖励会被钻空子——奖励黑客 | (Amodei et al., 2016) |
-| 训练环境里表现好，部署就没问题 | 依赖海量模拟器交互，稀疏奖励与规则扰动下脆弱 | (Mnih et al., 2015; Schulman et al., 2017) |
-| 多跑几个种子结果就稳了 | 高方差领域少量种子功效不足，要区间与足够运行次数 | (Agarwal et al., 2021) |
-| 离线数据直接跑 PPO 就行 | 分布外动作价值高估；离线 RL 不在经典教材覆盖内 | (Schulman et al., 2017; Sutton & Barto, 2018) |
-| 训练不稳就换个算法 | 对奖励尺度、优势归一化、KL 系数与批量都敏感 | (Schulman et al., 2017) |
-| 奖励曲线涨了，任务就成了 | 曲线只量代理目标，要看真实目标 | (Amodei et al., 2016) |
-| 目标正确就该坚持执行 | 确信目标正确的智能体会抗拒关机；要可纠正 | (Hadfield-Menell et al., 2017) |
-| 奖励给够了，什么智能都能长出来 | 假说而非定律；现实缺清晰、可试错的标量奖励 | (Silver et al., 2021) |
-| 围棋都能赢，别的也不远 | 围棋有完美信息与高速精确模拟器 | (Silver et al., 2017) |
-| 做了 RLHF 就对齐了 | 偏好有噪声；奖励模型被钻；有对齐税 | (Christiano et al., 2017; Ouyang et al., 2022) |
+| Learning with feedback is reinforcement learning | RL is sequential decision-making: actions change future states and the data distribution | (Sutton & Barto, 2018) |
+| Get the reward right and the algorithm will learn | Optimizing a proxy reward gets gamed—reward hacking | (Amodei et al., 2016) |
+| Good performance in the training environment means deployment is fine | Relies on massive simulator interaction; fragile under sparse rewards and rule perturbations | (Mnih et al., 2015; Schulman et al., 2017) |
+| Run a few more seeds and the result is stable | In high-variance domains a few seeds lack power; you need intervals and enough runs | (Agarwal et al., 2021) |
+| Just run PPO directly on offline data | Out-of-distribution action-value overestimation; offline RL is outside the classic textbook | (Schulman et al., 2017; Sutton & Barto, 2018) |
+| If training is unstable, switch algorithms | Sensitive to reward scale, advantage normalization, the KL coefficient, and batch size | (Schulman et al., 2017) |
+| The reward curve is up, so the task is solved | The curve measures only the proxy objective; look at the true objective | (Amodei et al., 2016) |
+| If the objective is right, stick to it | An agent certain its objective is right resists shutdown; it must be corrigible | (Hadfield-Menell et al., 2017) |
+| Give enough reward and any intelligence will grow | A hypothesis, not a law; reality lacks a clear scalar reward you can try cheaply | (Silver et al., 2021) |
+| It can win at Go, so other domains are not far off | Go has perfect information and a fast, accurate simulator | (Silver et al., 2017) |
+| Once you do RLHF, the model is aligned | Preferences are noisy; the reward model gets gamed; there is an alignment tax | (Christiano et al., 2017; Ouyang et al., 2022) |
 
-## 争议与前沿
+## Disputes and frontier
 
-- **"奖励即足够"是不是路线图**：Silver et al. (2021) 主张各类认知能力都是最大化标量奖励的副产品；
-  反方立场是现实缺少清晰、无歧义、可低成本试错的标量奖励，误设奖励直接导致奖励黑客
-  (Amodei et al., 2016)，且对齐要求对目标保持不确定 (Russell, 2019)。这是路线之争，证据未定。
-- **纯自博弈能走多远**：Silver et al. (2017) 在围棋上证明了上限；搬到开放世界所需的前提（规则、模拟器、
-  奖励、试错安全）大多不成立。哪些封闭领域还能用这条路线，是前沿【经验】。
-- **离线 RL 与 sim-to-real**：正典文献只给了边界——PPO 对离线数据敏感 (Schulman et al., 2017)、DQN
-  依赖模拟器 (Mnih et al., 2015)、经典教材不覆盖离线 RL (Sutton & Barto, 2018)。离线 RL 的算法与
-  评估规范、模拟到现实的差距缓解属前沿，未定；别把在线结论套过去。
-- **RLHF 对齐到谁的偏好**：标注员群体的偏好受标注规范与群体代表性限制 (Ouyang et al., 2022)；成对
-  偏好有噪声与非传递性 (Christiano et al., 2017)。这是价值问题，文献只能提供权衡。
-- **可纠正性怎么落地**：关机游戏的结论建立在理性效用与简化博弈上 (Hadfield-Menell et al., 2017)；
-  Russell (2019) 是研究纲领。真实系统若具备绕过监督通道的能力，单靠目标不确定性不够——机制设计仍是
-  开放问题。
+- **Is “reward is enough” a roadmap**: Silver et al. (2021) argue that all kinds of cognitive ability are by-products of maximizing scalar reward; the opposing position is that reality lacks a clear, unambiguous scalar reward that can be tried cheaply, that misspecified rewards directly cause reward hacking (Amodei et al., 2016), and that alignment requires remaining uncertain about the objective (Russell, 2019). This is a dispute over direction; the evidence is unsettled.
+- **How far pure self-play can go**: Silver et al. (2017) proved the ceiling on Go; the preconditions needed to move it to the open world (rules, simulator, reward, safety of trial and error) mostly do not hold. Which closed domains can still use this route is a frontier question [Experience].
+- **Offline RL and sim-to-real**: the canonical literature gives only boundaries—PPO is sensitive to offline data (Schulman et al., 2017), DQN depends on a simulator (Mnih et al., 2015), and the classic textbook does not cover offline RL (Sutton & Barto, 2018). Algorithms and evaluation standards for offline RL, and closing the simulation-to-reality gap, are frontier and unsettled; do not carry online conclusions over.
+- **Whose preferences does RLHF align to**: the annotator pool's preferences are limited by annotation guidelines and group representativeness (Ouyang et al., 2022); pairwise preferences are noisy and non-transitive (Christiano et al., 2017). This is a value question; the literature can only supply trade-offs.
+- **How corrigibility gets implemented**: the off-switch game's conclusions rest on rational utility and a simplified game (Hadfield-Menell et al., 2017); Russell (2019) is a research program. If a real system has the capability to bypass oversight channels, objective uncertainty alone is not enough—mechanism design remains an open problem.
 
-## 引用边界
+## Citation boundaries
 
-- Sutton & Barto (2018)：第 2 版覆盖经典与深度 RL 基础，基本不涉及离线 RL、现代世界模型与大语言模型
-  RLHF 的工程细节。
-- Watkins & Dayan (1992)：收敛性保证针对表格型有限状态与充分访问；接深度网络后不直接成立，且易 Q 值
-  高估与训练不稳。
-- Mnih et al. (2015)：DQN 样本效率极低、依赖海量模拟器交互；不能当成样本高效学习或通用规划的证据。
-- Schulman et al. (2017)：PPO 对奖励尺度、优势归一化、KL 系数与批量大小敏感；离线数据上直接跑会高估
-  分布外动作价值。
-- Amodei et al. (2016)：是问题分类与研究议程，不是已解决的方案；多智能体博弈与滥用风险需别的框架补。
-- Christiano et al. (2017)：成对偏好有噪声、非传递性与标注员偏差；策略会钻奖励模型的空子。
-- Ouyang et al. (2022)：有对齐税；对齐受标注规范与标注员群体代表性限制；"小模型胜大模型"指人类偏好
-  评估，不是能力。
-- Hadfield-Menell et al. (2017)：基于理性期望效用与简化单次交互博弈；现实系统若会修改自身信念或绕过
-  监督，单靠目标不确定性仍不足以保证安全。
-- Russell (2019)：对齐研究纲领与面向公众的专著；从行为数据推断多元、动态、冲突的偏好仍是未解难题。
-- Silver et al. (2017)：围棋的完美信息、确定性转移、清晰奖励与高速模拟器是前提，不能直接照搬。
-- Silver et al. (2021)：是假说；现实世界缺无歧义、可低成本试错的标量奖励，误设代理奖励直接导致奖励黑客。
-- Agarwal et al. (2021)：针对深度 RL 的高方差设定；统计工具不替代足够的独立运行次数。
+- Sutton & Barto (2018): the 2nd edition covers classic and deep RL foundations and largely does not touch offline RL, modern world models, or the engineering details of LLM RLHF.
+- Watkins & Dayan (1992): the convergence guarantee is for tabular finite states and sufficient visitation; it does not hold directly once a deep network is attached, and Q-value overestimation and training instability are easy to get.
+- Mnih et al. (2015): DQN has extremely low sample efficiency and relies on massive simulator interaction; it is not evidence for sample-efficient learning or general planning.
+- Schulman et al. (2017): PPO is sensitive to reward scale, advantage normalization, the KL coefficient, and batch size; run directly on offline data, it overestimates out-of-distribution action values.
+- Amodei et al. (2016): a problem taxonomy and research agenda, not solved solutions; multi-agent gaming and misuse risks need other frameworks to cover.
+- Christiano et al. (2017): pairwise preferences have noise, non-transitivity, and annotator bias; the policy games the reward model.
+- Ouyang et al. (2022): there is an alignment tax; alignment is limited by annotation guidelines and the representativeness of the annotator pool; “smaller model beats larger model” refers to human preference evaluation, not capability.
+- Hadfield-Menell et al. (2017): based on rational expected utility and a simplified one-shot interaction game; if a real system can revise its own beliefs or bypass oversight, objective uncertainty alone is still insufficient to guarantee safety.
+- Russell (2019): an alignment research program and a public-facing book; inferring plural, dynamic, conflicting preferences from behavioral data remains an open problem.
+- Silver et al. (2017): perfect information, deterministic transitions, a clear reward, and a fast simulator in Go are preconditions and cannot be copied directly.
+- Silver et al. (2021): a hypothesis; the real world lacks an unambiguous scalar reward that can be tried cheaply, and misspecified proxy rewards directly cause reward hacking.
+- Agarwal et al. (2021): aimed at the high-variance deep RL setting; statistical tools do not replace a sufficient number of independent runs.

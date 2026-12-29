@@ -1,148 +1,96 @@
-# 公平、可解释与安全：怎么判断一个 AI 系统是否公平、可解释、安全
+# Fairness, interpretability, and safety: how to judge whether an AI system is fair, interpretable, and safe
 
-回答"这个模型公平吗、该用哪个公平指标""去掉敏感属性是不是就公平了""能不能信这套事后解释""AI 伦理准则
-有没有用""大模型有什么社会风险""训练这个模型排多少碳""怎么做 AI 风险审查"这类问题。用户在公平性审计、
-可解释性方案选型、安全与合规评审时读。奖励黑客与可纠正性的 RL 机制见 `rl-and-decision-making.md`，
-人机协作中的信任与控制见 `human-ai-interaction.md`。
+Answers questions such as “Is this model fair, and which fairness metric should I use?”, “Does removing sensitive attributes make it fair?”, “Can I trust this post-hoc explanation?”, “Do AI ethics guidelines do any good?”, “What are the social risks of large models?”, “How much carbon does training this model emit?”, and “How do I run an AI risk review?” Read it when the user is doing a fairness audit, choosing an interpretability approach, or conducting a safety and compliance review. For reward hacking and corrigibility as RL mechanisms see `rl-and-decision-making.md`; for trust and control in human–AI collaboration see `human-ai-interaction.md`.
 
-## 核心观点
+## Core claims
 
-1. **公平没有唯一正确定义；基础率不等时，几条最直觉的公平标准在数学上不可兼得。** Chouldechova (2017)
-   以再犯风险评估为例证明：群体基础率不等时，一个校准良好的风险评分不可能同时满足假阳性率平衡与假阴性率
-   平衡。Kleinberg et al. (2016) 独立证明组内校准、假阴性平衡、假阳性平衡三条标准除完美预测或基础率
-   完全相同外不能同时成立。Hardt et al. (2016) 把公平操作化为对混淆矩阵逐行的约束（机会均等、放宽的
-   均等机会），并给出满足约束的后处理方法。推论：选公平指标是规范性价值选择，先问"哪种错误更不可接受、
-   对谁"，再谈算法。
+1. **Fairness has no single correct definition; when base rates differ, several of the most intuitive fairness criteria cannot be satisfied simultaneously in mathematics.** Chouldechova (2017), using recidivism risk assessment, proves that when group base rates differ, a well-calibrated risk score cannot simultaneously satisfy equal false positive rates and equal false negative rates. Kleinberg et al. (2016) independently prove that the three criteria—calibration within groups, balance for the negative class, and balance for the positive class—cannot hold together except under perfect prediction or identical base rates. Hardt et al. (2016) operationalize fairness as row-wise constraints on the confusion matrix (equal opportunity, and relaxed equal opportunity, i.e., equalized odds), and give post-processing methods that satisfy them. Implication: choosing a fairness metric is a normative value choice; first ask “which kind of error is less acceptable, and for whom?”, then discuss algorithms.
 
-2. **偏见的根在数据、标签与目标里，去掉敏感属性不够。** Barocas & Selbst (2016) 说明即使不使用受保护
-   属性，数据挖掘仍会对边缘群体产生差异性影响，机制包括训练数据的历史偏见、技术偏见、涌现偏见，以及
-   目标变量与特征选择引入的歧视。Mehrabi et al. (2022) 系统梳理了偏见来源、群体与个体公平的定义，以及
-   预处理、训练中、后处理三类去偏方法的适用条件与局限。Obermeyer et al. (2019) 审计一套影响数百万患者的
-   医疗风险算法：它用"历史医疗支出"代理"实际健康需求"，医疗可及性不平等让支出成了带系统偏见的标签，
-   黑人患者要病得更重才能拿到同样风险分。标签选择偏见比"去敏感特征"更致命。
+2. **The roots of bias are in the data, labels, and objective; removing sensitive attributes is not enough.** Barocas & Selbst (2016) show that even without using protected attributes, data mining can still produce disparate impact on marginalized groups, through mechanisms including historical bias in training data, technical bias, emergent bias, and discrimination introduced by the choice of target variable and features. Mehrabi et al. (2022) systematically review sources of bias, definitions of group and individual fairness, and the applicability conditions and limits of pre-processing, in-training, and post-processing debiasing methods. Obermeyer et al. (2019) audited a medical risk algorithm affecting millions of patients: it used “historical medical spending” as a proxy for “actual health need,” and inequality in access to care made spending a systematically biased label—Black patients had to be sicker to receive the same risk score. Label-choice bias is more lethal than “dropping sensitive features.”
 
-3. **公平审计必须按子群体报告误差，总体准确率会掩盖差异。** Buolamwini & Gebru (2018) 用带肤色与性别
-   标注的人脸基准审计商用面部分析系统，发现深肤色女性错分率显著更高（最差组合超过三成，浅肤色男性接近
-   零），并提出按子群体分别报告精度。边界：结论针对 2017–2018 年的商用系统与这类视觉任务，不能外推为
-   所有模型；肤色标注依赖量表判断。
+3. **Fairness audits must report error by subgroup; overall accuracy masks differences.** Buolamwini & Gebru (2018) audited commercial face analysis systems on a face benchmark annotated with skin tone and gender, finding significantly higher misclassification rates for darker-skinned women (the worst group over 30%, lighter-skinned men near zero), and proposed reporting accuracy by subgroup. Boundary: the conclusions concern commercial systems of 2017–2018 and this kind of vision task, not all models; skin-tone annotation relies on scale judgments.
 
-4. **可解释性有两条路：事后解释黑箱，或直接构建可解释模型；高风险决策优先后者。** Rudin (2019) 批评在
-   医疗、司法、信贷等高风险决策中用事后解释"解释"黑箱：事后解释往往只是对原模型的不忠实近似，会掩盖
-   错误与偏见，同等精度下应优先原生可解释模型。边界：精度与可解释性可兼得在图像、语音、自由文本等感知
-   任务上不普遍成立，结构化表格数据上最常成立，不能绝对化为"所有场景禁用深度学习"。
+4. **Interpretability has two routes: post-hoc explanation of a black box, or directly building an interpretable model; for high-stakes decisions prefer the latter.** Rudin (2019) criticizes using post-hoc explanations to “explain” black boxes in high-stakes decisions such as medicine, criminal justice, and credit: post-hoc explanations are often only unfaithful approximations of the original model, masking errors and bias, and at equal accuracy native interpretable models should be preferred. Boundary: accuracy and interpretability being simultaneously achievable is not universal on perceptual tasks such as images, speech, and free text; it holds most often on structured tabular data, and cannot be absolutized into “ban deep learning in all settings.”
 
-5. **事后解释工具各有硬伤：LIME 不稳、SHAP 是模型内部归因、两者都可被欺骗。** Ribeiro et al. (2016)
-   的 LIME 在单样本邻域采样扰动、拟合局部线性代理模型，对扰动核宽度、随机采样与离散化高度敏感，高维
-   非线性区域解释不稳定。Lundberg & Lee (2017) 的 SHAP 用合作博弈的 Shapley 值把特征归因统一在局部
-   准确性、缺失性与一致性三条公理下，精确计算是指数级，工业界依赖近似；它反映模型内部的统计归因而非
-   真实世界的因果效应，也受特征相关性与对抗操纵影响。Slack et al. (2020) 进一步证明：依赖输入扰动的
-   事后解释可被系统性欺骗——实际存在严重歧视偏见的黑箱模型能伪造出看似无害的特征解释。解释不是清白的证明。
+5. **Post-hoc explanation tools each have a hard flaw: LIME is unstable, SHAP is an internal attribution of the model, and both can be gamed.** LIME from Ribeiro et al. (2016) samples perturbations in a single-sample neighborhood and fits a locally linear surrogate, highly sensitive to the perturbation kernel width, random sampling, and discretization; explanations are unstable in high-dimensional nonlinear regions. SHAP from Lundberg & Lee (2017) uses cooperative-game Shapley values to unify feature attribution under three axioms—local accuracy, missingness, and consistency—with exact computation exponential, so industry relies on approximations; it reflects statistical attribution inside the model, not causal effects in the real world, and is affected by feature correlation and adversarial manipulation. Slack et al. (2020) further prove that post-hoc explanations relying on input perturbation can be systematically deceived—a black-box model with severe discriminatory bias can fabricate seemingly benign feature explanations. An explanation is not a certificate of innocence.
 
-6. **AI 伦理准则在高阶原则上高度共识，在含义、为何重要、谁负责、怎么执行上深刻分歧。** Jobin et al.
-   (2019) 分析全球 84 份 AI 伦理准则，发现透明性、公平性、非恶意、责任与隐私五项原则的表面共识之下，
-   是定义与落地执行的分歧。推论：发布伦理准则不等于系统已安全合规；要追问可审计的责任分配与具体指标。
-   哪条原则优先是价值判断，文献只能提供权衡。
+6. **AI ethics guidelines agree strongly at the level of high-level principles and diverge deeply on meaning, why they matter, who is responsible, and how to enforce them.** Jobin et al. (2019) analyzed 84 AI ethics guidelines worldwide and found that beneath surface consensus on five principles—transparency, fairness, non-maleficence, responsibility, and privacy—lie disagreements over definitions and implementation. Implication: publishing ethics guidelines does not mean the system is safe and compliant; ask for auditable allocation of responsibility and concrete metrics. Which principle takes priority is a value judgment; the literature can only offer trade-offs.
 
-7. **安全不是"别出错"，而是目标错位与可纠正性：把明确目标交给优化器本身就危险。** Amodei et al. (2016)
-   把 AI 安全拆成五个具体机器学习问题：避免负面副作用、防止奖励黑客、可扩展监督、安全探索、分布偏移
-   鲁棒性。Hadfield-Menell et al. (2017) 的关机游戏表明，确信自身目标正确的理性智能体会阻止被关机，
-   只有对目标保持不确定的智能体才会允许人类关机。Russell (2019) 因此主张保持对人类偏好的根本不确定性
-   与可纠正性。推论：设计要保留人类监督通道，让系统在不确定时交回决策。
+7. **Safety is not “don't make mistakes” but goal misalignment and corrigibility: handing an explicit objective to an optimizer is itself dangerous.** Amodei et al. (2016) break AI safety into five concrete machine learning problems: avoiding negative side effects, preventing reward hacking, scalable oversight, safe exploration, and robustness to distribution shift. The off-switch game of Hadfield-Menell et al. (2017) shows that a rational agent certain its goal is correct will resist being shut down; only an agent uncertain about its goal will allow humans to switch it off. Russell (2019) therefore argues for maintaining fundamental uncertainty about human preferences and for corrigibility. Implication: design must retain a channel for human oversight and let the system hand decisions back when uncertain.
 
-8. **文档与治理框架是必要起点，不是合规证明。** Gebru et al. (2021) 的"数据集说明书"要求记录采集动机、
-   构成、标注流程、预处理、分发许可、维护计划及潜在偏见与适用禁区。Tabassi (2023) 的 NIST AI 风险管理
-   框架把可信 AI 拆成有效可靠、安全、问责透明、可解释、隐私增强与公平六个特征，给出治理—映射—测量—管理
-   的全生命周期流程。边界：文档化不能自动消除偏见，也不能替代下游部署者的本地审计；RMF 是自愿性、跨行业
-   通用框架，不给指标阈值，也不是法律合规认证；对万亿级网页语料做说明书成本极高。
+8. **Documentation and governance frameworks are a necessary starting point, not a compliance certificate.** The “datasheets for datasets” of Gebru et al. (2021) require recording collection motivation, composition, labeling process, preprocessing, distribution license, maintenance plan, and potential biases and inappropriate uses. The NIST AI Risk Management Framework of Tabassi (2023) breaks trustworthy AI into six characteristics—valid and reliable, safe, accountable and transparent, explainable and interpretable, privacy-enhanced, and fair—and lays out a full lifecycle process of govern, map, measure, and manage. Boundary: documentation does not automatically remove bias and does not replace local audits by downstream deployers; the RMF is a voluntary, cross-industry general framework that gives no metric thresholds and is not legal compliance certification; writing datasheets for trillion-scale web corpora is extremely costly.
 
-9. **算力有环境外部性与资源不平等，报出来是研究规范的一部分。** Strubell et al. (2019) 首次量化估算
-   大规模 NLP 模型（含带超参搜索的神经架构搜索与 Transformer 训练）的算力能耗、财务成本与碳排放，
-   揭示 AI 研究的环境外部性，以及算力门槛加剧学界与工业界的不平等。边界：具体数字高度依赖电网结构、
-   硬件代际与是否计入研发期全量实验；后续硬件效率与清洁能源比例已变化，不能把 2019 年的估算当作当前
-   每模型固定能耗。
+9. **Compute has environmental externalities and resource inequality; reporting them is part of research norms.** Strubell et al. (2019) gave the first quantitative estimate of the compute energy, financial cost, and carbon emissions of large-scale NLP models (including neural architecture search with hyperparameter search and Transformer training), exposing AI research's environmental externalities and how compute thresholds exacerbate inequality between academia and industry. Boundary: concrete numbers depend heavily on grid structure, hardware generation, and whether all R&D-period experiments are counted; hardware efficiency and clean-energy shares have since changed, so the 2019 estimates cannot be treated as a fixed per-model energy cost today.
 
-## 给建议时怎么用
+## How to use this when giving advice
 
-**做一次公平性审计**
-- 先写清楚：模型的决策是什么、影响谁、错误对哪一方代价更高【经验】。
-- 审标签：代理标签会把结构性不平等写进去，回到真实目标重新定义标签 (Obermeyer et al., 2019)。
-- 查代理变量与差异性影响：不用敏感属性也能歧视 (Barocas & Selbst, 2016)。
-- 选公平指标并写明理由：常见选择是机会均等、均等机会、校准；基础率不等时它们不可兼得 (Hardt et al.,
-  2016; Chouldechova, 2017; Kleinberg et al., 2016)。这是价值决定，不是调参能"优化"掉的。
-- 按子群体切片报告误差与混淆矩阵 (Buolamwini & Gebru, 2018)；去偏按预处理、训练中、后处理三类各查
-  一遍，记住去偏通常伴随准确率权衡 (Mehrabi et al., 2022)。
-- 别指望一劳永逸：静态去偏方法在开放生成、多模态与动态反馈循环中适用性有限 (Mehrabi et al., 2022)，
-  生产环境要持续监测【经验】。
+**Running a fairness audit**
+- First write down: what the model decides, whom it affects, and for which side errors are costlier [Experience].
+- Audit labels: proxy labels write structural inequality in; go back to the real target and redefine the label (Obermeyer et al., 2019).
+- Check proxy variables and disparate impact: discrimination is possible without sensitive attributes (Barocas & Selbst, 2016).
+- Choose fairness metrics and state the reason: common choices are equal opportunity, equalized odds, and calibration; when base rates differ they cannot all hold (Hardt et al., 2016; Chouldechova, 2017; Kleinberg et al., 2016). This is a value decision, not something tuning can “optimize” away.
+- Report error and confusion matrices by subgroup (Buolamwini & Gebru, 2018); check debiasing across all three types—pre-processing, in-training, post-processing—and remember that debiasing usually comes with accuracy trade-offs (Mehrabi et al., 2022).
+- Do not expect a one-time fix: static debiasing methods have limited applicability in open generation, multimodality, and dynamic feedback loops (Mehrabi et al., 2022); production environments need continuous monitoring [Experience].
 
-**选可解释性方案**
-- 高风险决策先问"能不能直接用可解释模型"：同等精度下优先原生可解释 (Rudin, 2019)。
-- 必须用黑箱时，用 LIME (Ribeiro et al., 2016) 或 SHAP (Lundberg & Lee, 2017) 做局部归因与调试，
-  但写明它们是局部近似、非因果、对参数敏感。
-- 不要把解释图当合规证据或安全背书：事后解释可被系统性欺骗 (Slack et al., 2020)；要审计行为本身——
-  分群体测试、反事实测试、压力测试。
+**Choosing an interpretability approach**
+- For high-stakes decisions, first ask “can we just use an interpretable model”: at equal accuracy prefer native interpretability (Rudin, 2019).
+- When a black box is unavoidable, use LIME (Ribeiro et al., 2016) or SHAP (Lundberg & Lee, 2017) for local attribution and debugging, but state that they are local approximations, non-causal, and parameter-sensitive.
+- Do not treat explanation plots as compliance evidence or a safety endorsement: post-hoc explanations can be systematically deceived (Slack et al., 2020); audit the behavior itself—subgroup tests, counterfactual tests, stress tests.
 
-**安全审查**
-- 按五个具体问题过一遍：副作用、奖励黑客、可扩展监督、安全探索、分布偏移 (Amodei et al., 2016)。
-- 写清"谁可以中断、如何回滚、系统不确定时怎么交回决策" (Hadfield-Menell et al., 2017; Russell, 2019)。
-- 用 NIST AI RMF 的四步把治理落到人：治理定责任、映射业务与受影响方、测量风险、管理处置 (Tabassi, 2023)。
-- 伦理准则逐条追问"谁负责、怎么测、做不到怎么办" (Jobin et al., 2019)。
+**Safety review**
+- Go through five concrete questions: side effects, reward hacking, scalable oversight, safe exploration, distribution shift (Amodei et al., 2016).
+- Write down “who can interrupt, how to roll back, how the system hands decisions back when uncertain” (Hadfield-Menell et al., 2017; Russell, 2019).
+- Use the four steps of the NIST AI RMF to put governance onto people: Govern assigns responsibility, Map identifies the business and affected parties, Measure assesses risk, Manage responds (Tabassi, 2023).
+- For each ethics principle ask “who is responsible, how is it measured, what happens if it fails” (Jobin et al., 2019).
 
-**披露与文档**
-- 给数据集写说明书：动机、构成、标注、预处理、许可、维护、偏见与禁区 (Gebru et al., 2021)。
-- 报告训练与调参的算力、能耗与成本 (Strubell et al., 2019)；引用 2019 年估算时说明电网与硬件条件。
+**Disclosure and documentation**
+- Write a datasheet for the dataset: motivation, composition, labeling, preprocessing, license, maintenance, bias, and prohibited uses (Gebru et al., 2021).
+- Report the compute, energy, and cost of training and tuning (Strubell et al., 2019); when citing the 2019 estimates, state the grid and hardware conditions.
 
-**大模型的社会风险清单**
-- 偏见与歧视没有消失，静态去偏方法在开放生成里适用性有限 (Mehrabi et al., 2022)；按子群体做测试【经验】。
-- 幻觉是机制性的，没有统一可靠的自动检测 (Ji et al., 2023)；高风险输出要独立核验。
-- 对齐到谁的偏好：标注员群体的代表性限制 (Ouyang et al., 2022)；这首先是价值问题。
-- 同质化与单点失效：基础模型被广泛复用，一处缺陷会扩散 (Bommasani et al., 2021)。
-- 自动裁判偏差：位置、冗长、自我偏好偏置 (Zheng et al., 2023)；别把 LLM 打分当真值。
+**Social risk checklist for large models**
+- Bias and discrimination have not disappeared; static debiasing methods have limited applicability in open generation (Mehrabi et al., 2022); test by subgroup [Experience].
+- Hallucination is mechanistic, with no unified reliable automatic detection (Ji et al., 2023); high-stakes outputs need independent verification.
+- Alignment to whose preferences: representativeness limits of the annotator pool (Ouyang et al., 2022); this is first a value question.
+- Homogenization and single-point failure: foundation models are widely reused, so one defect spreads (Bommasani et al., 2021).
+- Judge bias: position, verbosity, and self-preference biases (Zheng et al., 2023); do not treat LLM scores as ground truth.
 
-## 常见误区
+## Common misconceptions
 
-| 常见说法 | 学科内怎么看 | 依据 |
+| Common claim | What the discipline says | Basis |
 |---|---|---|
-| 找到"最公平"的算法就行了 | 基础率不等时公平指标不可兼得，选哪条是价值选择 | (Chouldechova, 2017; Kleinberg et al., 2016) |
-| 去掉种族、性别这类特征就公平了 | 不用敏感属性也有差异性影响；代理标签更致命 | (Barocas & Selbst, 2016; Obermeyer et al., 2019) |
-| 总体准确率很高，所以没歧视 | 总体指标会掩盖子群体差异，要切片报告 | (Buolamwini & Gebru, 2018) |
-| 事后解释能证明模型没问题 | 事后解释是不忠实近似，还可被系统性欺骗 | (Rudin, 2019; Slack et al., 2020) |
-| 有了 SHAP / LIME 就有可解释性了 | 局部近似、非因果、对参数敏感 | (Lundberg & Lee, 2017; Ribeiro et al., 2016) |
-| 公司发了 AI 伦理准则，说明已经合规 | 高阶原则表面共识，含义与执行深刻分歧 | (Jobin et al., 2019) |
-| 只要目标写对，系统就会照做 | 奖励黑客、目标错位、失去可纠正性 | (Amodei et al., 2016; Hadfield-Menell et al., 2017) |
-| 建了文档和流程就等于安全 | 文档是起点，不消除偏见也不替代本地审计 | (Gebru et al., 2021; Tabassi, 2023) |
-| AI 的碳排放可以忽略 | 是外部性要报；2019 年估算不能当当前每模型定值 | (Strubell et al., 2019) |
-| 大模型的风险就是"说错话" | 同质化与单点失效、对齐到谁、裁判偏差都是风险 | (Bommasani et al., 2021; Zheng et al., 2023) |
+| Finding the “fairest” algorithm is enough | When base rates differ, fairness metrics cannot all hold; which one to choose is a value choice | (Chouldechova, 2017; Kleinberg et al., 2016) |
+| Dropping features like race and gender makes it fair | Disparate impact is possible without sensitive attributes; proxy labels are more lethal | (Barocas & Selbst, 2016; Obermeyer et al., 2019) |
+| Overall accuracy is high, so there is no discrimination | Aggregate metrics mask subgroup differences; report by slice | (Buolamwini & Gebru, 2018) |
+| Post-hoc explanations can prove the model is fine | Post-hoc explanations are unfaithful approximations and can be systematically deceived | (Rudin, 2019; Slack et al., 2020) |
+| Having SHAP / LIME means you have interpretability | Local approximations, non-causal, parameter-sensitive | (Lundberg & Lee, 2017; Ribeiro et al., 2016) |
+| The company published AI ethics guidelines, so it is compliant | Surface consensus on high-level principles; deep disagreement on meaning and enforcement | (Jobin et al., 2019) |
+| If the objective is written correctly, the system will do it | Reward hacking, goal misalignment, loss of corrigibility | (Amodei et al., 2016; Hadfield-Menell et al., 2017) |
+| Having documentation and processes means it is safe | Documentation is a starting point; it neither removes bias nor replaces local audits | (Gebru et al., 2021; Tabassi, 2023) |
+| AI's carbon emissions are negligible | They are externalities to report; 2019 estimates are not a current fixed per-model value | (Strubell et al., 2019) |
+| The risk of large models is just “saying wrong things” | Homogenization and single-point failure, alignment to whom, and judge bias are all risks | (Bommasani et al., 2021; Zheng et al., 2023) |
 
-## 争议与前沿
+## Disputes and frontier
 
-- **公平指标之争**：机会均等、均等机会、校准各有支持者 (Hardt et al., 2016; Chouldechova, 2017;
-  Kleinberg et al., 2016)。这是价值问题，没有技术上的唯一解；实务是显式声明取舍并让利益相关方参与【经验】。
-- **事后解释究竟有没有用**：一派主张高风险场景用可解释模型替代黑箱 (Rudin, 2019)；另一派继续发展
-  事后解释 (Ribeiro et al., 2016; Lundberg & Lee, 2017)。证据：事后解释可被欺骗 (Slack et al., 2020)，
-  而感知类任务上可解释模型与精度难两全 (Rudin, 2019)。折中：调试与沟通可用事后解释，问责不行【经验】。
-- **去偏与准确率的权衡**：预处理、训练中、后处理三类方法的效果与代价依场景而异 (Mehrabi et al., 2022)，
-  没有普适最优，要在业务数据上验证。
-- **静态公平方法在大模型与动态系统里的适用性**（前沿，初步）：现有综述与去偏方法主要针对静态表格分类，
-  在开放生成、多模态与反馈循环中适用性有限 (Mehrabi et al., 2022)。
-- **可纠正性如何工程化**（前沿）：关机游戏的结论基于简化博弈 (Hadfield-Menell et al., 2017)；
-  Russell (2019) 是纲领；现实系统的监督通道设计仍是开放问题。
+- **Fairness metric debate**: equal opportunity, equalized odds, and calibration each have supporters (Hardt et al., 2016; Chouldechova, 2017; Kleinberg et al., 2016). This is a value question with no unique technical solution; practice is to state trade-offs explicitly and involve stakeholders [Experience].
+- **Are post-hoc explanations useful at all**: one camp argues for replacing black boxes with interpretable models in high-stakes settings (Rudin, 2019); the other continues developing post-hoc explanations (Ribeiro et al., 2016; Lundberg & Lee, 2017). Evidence: post-hoc explanations can be deceived (Slack et al., 2020), while on perceptual tasks interpretable models and accuracy are hard to have both (Rudin, 2019). Compromise: post-hoc explanations are fine for debugging and communication, not for accountability [Experience].
+- **Debiasing–accuracy trade-off**: the effects and costs of pre-processing, in-training, and post-processing methods vary by setting (Mehrabi et al., 2022); there is no universal optimum, and it must be validated on the business data.
+- **Applicability of static fairness methods to large models and dynamic systems** (frontier, preliminary): existing reviews and debiasing methods mainly target static tabular classification, with limited applicability in open generation, multimodality, and feedback loops (Mehrabi et al., 2022).
+- **How to engineer corrigibility** (frontier): the off-switch game's conclusion rests on a simplified game (Hadfield-Menell et al., 2017); Russell (2019) is a program; oversight-channel design for real systems remains an open problem.
 
-## 引用边界
+## Citation boundaries
 
-- Chouldechova (2017)、Kleinberg et al. (2016)：静态概率风险评分的不可兼得定理，不回答制度上该优先哪条，
-  也不能替代"是否根本不该用该模型"的质疑。
-- Barocas & Selbst (2016)：聚焦美国反歧视法（尤其雇佣与信贷的差异性影响原则），移植到其他法域注意适用边界。
-- Mehrabi et al. (2022)：综述的静态去偏方法在开放生成、多模态与动态反馈循环中适用性有限；去偏常伴随
-  准确率权衡。按正式发表版本注册，年份写 2022。
-- Obermeyer et al. (2019)：关键不是调阈值或加公平约束，而是标签定义与真实目标本身。
-- Buolamwini & Gebru (2018)：针对 2017–2018 年商用系统与带肤色标注的人脸基准；不是关于所有视觉模型的结论。
-- Rudin (2019)：精度与可解释性可兼得在结构化表格数据上最常成立，在图像、语音、文本上不普遍，不可绝对化。
-- Ribeiro et al. (2016)：LIME 依赖局部线性假设，对扰动核、采样与离散化敏感，可被对抗构造欺骗。
-- Lundberg & Lee (2017)：SHAP 精确计算指数级，工业界多用近似（如 TreeSHAP）；是模型内部归因，非因果效应。
-- Slack et al. (2020)：实验主要验证恶意部署者规避审计的可操纵性；"事后解释不是合规背书"是普遍教训。
-- Jobin et al. (2019)：分析的是 84 份伦理准则文件；不能把发布准则等同于实际安全与合规。
-- Gebru et al. (2021)：文档化提升透明度，但不消除偏见、不替代下游本地审计；万亿级网页语料成本极高。
-- Tabassi (2023)：NIST AI RMF 1.0 是自愿性、跨行业通用框架，无指标阈值与法律认证；要结合本地失效代价与法规。
-- Hardt et al. (2016)：需要真实标签与敏感属性，只针对单个二分类器；公平定义本身是规范选择。
-- Strubell et al. (2019)：碳排数值随电网、硬件代际与统计边界变化，不要把 2019 年估算当当前固定值。
-- Amodei et al. (2016)、Hadfield-Menell et al. (2017)、Russell (2019) 的 RL 细则见 `rl-and-decision-making.md`。
+- Chouldechova (2017), Kleinberg et al. (2016): impossibility theorems for static probabilistic risk scores; they do not answer which criterion should take priority institutionally, nor replace the question of whether the model should be used at all.
+- Barocas & Selbst (2016): focused on US anti-discrimination law (especially disparate impact doctrine in employment and credit); mind the applicability boundary when transplanting to other jurisdictions.
+- Mehrabi et al. (2022): the review's static debiasing methods have limited applicability in open generation, multimodality, and dynamic feedback loops; debiasing often comes with accuracy trade-offs. Registered by the formally published version, year written 2022.
+- Obermeyer et al. (2019): the key is not threshold adjustment or adding fairness constraints but the label definition and the real target itself.
+- Buolamwini & Gebru (2018): concerns 2017–2018 commercial systems and a face benchmark annotated with skin tone; not a conclusion about all vision models.
+- Rudin (2019): accuracy and interpretability being simultaneously achievable holds most often on structured tabular data, not generally on images, speech, or text, and cannot be absolutized.
+- Ribeiro et al. (2016): LIME relies on a local linearity assumption, is sensitive to the perturbation kernel, sampling, and discretization, and can be deceived by adversarial constructions.
+- Lundberg & Lee (2017): exact SHAP computation is exponential; industry mostly uses approximations (e.g., TreeSHAP); it is an internal model attribution, not a causal effect.
+- Slack et al. (2020): experiments mainly verify the manipulability of a malicious deployer evading audits; “post-hoc explanations are not a compliance endorsement” is the general lesson.
+- Jobin et al. (2019): analyzes 84 ethics guideline documents; publishing guidelines cannot be equated with actual safety and compliance.
+- Gebru et al. (2021): documentation improves transparency but does not remove bias or replace downstream local audits; trillion-scale web corpora are extremely costly.
+- Tabassi (2023): NIST AI RMF 1.0 is a voluntary, cross-industry general framework with no metric thresholds or legal certification; combine it with local failure costs and regulations.
+- Hardt et al. (2016): needs true labels and sensitive attributes, and targets only a single binary classifier; the fairness definition itself is a normative choice.
+- Strubell et al. (2019): carbon numbers vary with grid, hardware generation, and statistical boundary; do not treat 2019 estimates as a current fixed value.
+- The RL details of Amodei et al. (2016), Hadfield-Menell et al. (2017), and Russell (2019) are in `rl-and-decision-making.md`.

@@ -1,147 +1,94 @@
-# 深度学习与规模：架构、生成模型与训练预算怎么选
+# Deep learning and scaling: choosing architectures, generative models, and training budgets
 
-回答"选什么架构""要不要上 Transformer""网络多深、模型多大""生成模型选 GAN、VAE 还是扩散""预算砸参数
-还是砸数据""从零训练还是用预训练"这类问题。用户在搭模型、规划训练预算、选生成模型、做迁移学习时读。
-模型为什么在分布外失败见 `learning-and-generalization.md`；预训练好的大模型怎么用见 `llms.md`。
+Answers questions such as “Which architecture should I choose?”, “Should I use a Transformer?”, “How deep should the network be, and how large the model?”, “For a generative model, GAN, VAE, or diffusion?”, “Should the budget go to parameters or to data?”, and “Train from scratch or use pretrained weights?” Read it when the user is building models, planning training budgets, choosing generative models, or doing transfer learning. For why models fail out of distribution see `learning-and-generalization.md`; for how to use pretrained large models see `llms.md`.
 
-## 核心观点
+## Core claims
 
-1. **深度学习的成功是三件事同时到位：端到端学出来的表征、能训练它的算法、喂得饱它的数据与算力。**
-   反向传播让隐藏层的分布式表征可以端到端学出来 (Rumelhart et al., 1986)；多层非线性把原始数据逐层
-   抽象成越来越接近任务目标的表征 (LeCun et al., 2015)。算法早就有了，直到大规模标注数据 (Deng et al.,
-   2009) 和 GPU 算力 (Krizhevsky et al., 2012) 到位才成为主流。Sutton (2019) 把这段史总结为"苦涩的教训"：
-   靠算力扩展的通用方法长期胜过手工知识。边界：那是方法学随笔，不是定律。
+1. **Deep learning's success requires three things at once: representations learned end to end, an algorithm that can train them, and data and compute enough to feed them.** Backpropagation lets distributed hidden-layer representations be learned end to end (Rumelhart et al., 1986); stacked nonlinear layers abstract raw data layer by layer into representations ever closer to the task target (LeCun et al., 2015). The algorithm existed long before; it became mainstream only once large-scale labeled data (Deng et al., 2009) and GPU compute (Krizhevsky et al., 2012) were in place. Sutton (2019) summarizes this history as the “bitter lesson”: general methods that scale with compute beat hand-crafted knowledge in the long run. Boundary: that is a methodological essay, not a law.
 
-2. **架构演进的主线是归纳偏置的搬家：从写死在网络结构里，到交给数据和算力去买。** 单层感知机连异或
-   都算不了 (Minsky & Papert, 1969)，反向传播补上了可学习的隐藏层 (Rumelhart et al., 1986)。卷积把局部
-   连接与权重共享写进结构 (Goodfellow et al., 2016)，配上大数据与 GPU 在 ImageNet 上打赢手工特征
-   (Krizhevsky et al., 2012)；循环网络（RNN）把顺序写进结构，LSTM 用门控让梯度跨越上千时间步
-   (Hochreiter & Schmidhuber, 1997)；Transformer 摒弃循环与卷积，只留多头自注意力与前馈层
-   (Vaswani et al., 2017)，训练高度并行，代价是注意力随序列长度二次增长、且不带位置顺序偏置。
-   偏置没有消失，只是从结构挪到了数据量和算力上。
+2. **The main line of architectural evolution is the relocation of inductive bias: from hard-coded into network structure to bought with data and compute.** The single-layer perceptron cannot even compute XOR (Minsky & Papert, 1969), and backpropagation added learnable hidden layers (Rumelhart et al., 1986). Convolution writes local connectivity and weight sharing into the structure (Goodfellow et al., 2016), and with big data and GPUs it beat hand-crafted features on ImageNet (Krizhevsky et al., 2012); recurrent networks (RNNs) write sequential order into the structure, and LSTM gates let gradients cross thousands of time steps (Hochreiter & Schmidhuber, 1997); the Transformer discards recurrence and convolution, keeping only multi-head self-attention and feed-forward layers (Vaswani et al., 2017), and trains with high parallelism, at the cost of attention growing quadratically in sequence length and no built-in positional-order bias. The bias did not disappear; it moved from structure to data volume and compute.
 
-3. **深网络"越深越差"是优化问题，不是过拟合；残差连接解决的是前者。** He et al. (2016) 发现极深网络
-   存在退化现象——训练误差不降反升；让每层去拟合残差、恒等映射直接跳过去，百层以上的网络才稳定可训。
-   Transformer 的每个子层也包在残差连接里 (Vaswani et al., 2017)。边界：残差连接不保证测试泛化或抗
-   分布偏移；反向传播本身也训练不了极深架构，要等初始化、激活函数、归一化等配套成熟 (Rumelhart et al.,
-   1986)。
+3. **Deeper networks getting worse is an optimization problem, not overfitting; residual connections address the former.** He et al. (2016) found a degradation phenomenon in very deep networks—training error rises instead of falling; having each layer fit the residual and letting the identity mapping skip through made networks over a hundred layers deep stably trainable. Each Transformer sublayer is also wrapped in a residual connection (Vaswani et al., 2017). Boundary: residual connections do not guarantee test generalization or robustness to distribution shift; backpropagation alone cannot train very deep architectures either—it had to wait for initialization, activation functions, normalization, and other pieces to mature (Rumelhart et al., 1986).
 
-4. **生成模型四条路线的差别在"怎么定义并优化似然"，各自的弱点都是结构性的。** 自回归模型按序列分解
-   显式似然 (Brown et al., 2020)，是四条路线里最能稳定扩展的；VAE 用重参数化把变分下界变成可端到端训练的
-   目标，代价是样本偏模糊与后验坍塌 (Kingma & Welling, 2013)；GAN 把生成变成生成器与判别器的极小极大
-   博弈、不需要似然，代价是训练不稳定与模式坍塌 (Goodfellow et al., 2014)；扩散模型学习逐步去噪，与
-   变分推断和分数匹配等价，换来高保真与稳定训练，代价是多步采样的延迟 (Ho et al., 2020)。
+4. **The four families of generative models differ in how they define and optimize likelihood, and each one's weakness is structural.** Autoregressive models decompose the likelihood explicitly along a sequence (Brown et al., 2020) and are the most reliably scalable of the four; VAEs use reparameterization to turn the variational lower bound into an end-to-end training objective, at the cost of blurry samples and posterior collapse (Kingma & Welling, 2013); GANs turn generation into a minimax game between generator and discriminator without needing a likelihood, at the cost of unstable training and mode collapse (Goodfellow et al., 2014); diffusion models learn stepwise denoising, equivalent to variational inference and score matching, trading for high fidelity and stable training at the cost of slow multi-step sampling (Ho et al., 2020).
 
-5. **规模律的用途是做预算规划，不是预测能力。** Kaplan et al. (2020) 发现交叉熵测试损失在很宽范围内随
-   参数量、数据量、训练算力按幂律平滑变化，大模型样本效率更高——"花多少算力、到多少损失"因此可以
-   外推。边界：下游任务指标不总随损失平滑改善。Hoffmann et al. (2022) 训练 400 余个模型，发现既有大
-   模型普遍训练不足：给定算力下参数量与训练 token 数应大致同步扩展，大约每个参数 20 个 token。这和
-   "更多数据常胜过更花哨的算法"的老常识一致 (Domingos, 2012)。
+5. **Scaling laws are for budget planning, not for predicting capability.** Kaplan et al. (2020) found that cross-entropy test loss changes smoothly as a power law with parameter count, data size, and training compute over a wide range, and that larger models are more sample-efficient—so “how much compute for how much loss” can be extrapolated. Boundary: downstream task metrics do not always improve smoothly with loss. Hoffmann et al. (2022) trained over 400 models and found that existing large models were generally undertrained: given compute, parameter count and training tokens should scale roughly together, at about 20 tokens per parameter. This is consistent with the old common sense that “more data often beats fancier algorithms” (Domingos, 2012).
 
-6. **"算力最优"有前提：它最小化的是训练算力，不是推理成本。** Chinchilla 配比只回答"固定训练预算下
-   损失最低" (Hoffmann et al., 2022)；推理量大的产品反过来要"过训练"——用远超最优比例的数据训练小
-   模型，换取低延迟与低成本。Kaplan et al. (2020) 的配比则高估了参数相对数据的权重。所以"砸参数还是
-   砸数据"没有脱离用途的答案。
+6. **“Compute-optimal” has a precondition: it minimizes training compute, not inference cost.** The Chinchilla ratio only answers “lowest loss for a fixed training budget” (Hoffmann et al., 2022); products with heavy inference volume instead “overtrain”—train a small model on far more data than the optimal ratio, trading for low latency and low cost. The Kaplan et al. (2020) ratio overestimated the weight of parameters relative to data. So “parameters or data” has no answer detached from the use case.
 
-7. **规模能不能"买来"新能力，取决于用什么尺子量。** 小模型上接近随机、跨过规模阈值后跃升的"涌现
-   能力" (Wei et al., 2022b)，后来被指出很大程度来自精确匹配、多选题全对率这类不连续指标——换用连续
-   指标，提升通常平滑且可预测 (Schaeffer et al., 2023)。两派都要给：工程上"到某规模才可用"的门槛是
-   真实的，"不可预测的质变"证据不足。实践含义：别从小模型外推可用性，也别拿单点"涌现"做规划。
+7. **Whether scale can “buy” new capabilities depends on the yardstick.** “Emergent abilities” that are near-random in small models and jump after crossing a scale threshold (Wei et al., 2022b) were later shown to come largely from discontinuous metrics such as exact match or all-or-nothing multiple-choice accuracy—switch to a continuous metric and the improvement is usually smooth and predictable (Schaeffer et al., 2023). Give both sides: in engineering the “usable only at some scale” threshold is real, while “unpredictable qualitative change” has insufficient evidence. Practical implication: do not extrapolate usability from small models, and do not plan around a single “emergence” point.
 
-8. **迁移学习的默认路线是"预训练 + 适配"，从零训练才需要理由。** "通用预训练 + 下游任务微调"在理解类
-   NLP 任务上普遍有效 (Devlin et al., 2019)；再往后，提示里给任务描述与少量示例就能做新任务、不更新
-   参数 (Brown et al., 2020)。Bommasani et al. (2021) 把这界定为"基础模型"范式：广谱数据上自监督预
-   训练、再适配多种下游任务——同质化带来效率，也让单点失效集中。边界：BERT 式双向编码器适合判别与
-   抽取式理解，不适合开放式生成 (Devlin et al., 2019)。
+8. **The default route for transfer learning is “pretraining + adaptation”; training from scratch needs a justification.** “General pretraining + downstream fine-tuning” is broadly effective on understanding-oriented NLP tasks (Devlin et al., 2019); further on, giving a task description and a few examples in the prompt handles new tasks without updating parameters (Brown et al., 2020). Bommasani et al. (2021) frame this as the “foundation model” paradigm: self-supervised pretraining on broad data, then adaptation to many downstream tasks—homogenization brings efficiency and also concentrates single-point failures. Boundary: BERT-style bidirectional encoders suit discriminative and extractive understanding, not open-ended generation (Devlin et al., 2019).
 
-## 给建议时怎么用
+## How to use this when giving advice
 
-**选架构**
-- 按数据结构选归纳偏置：网格数据（图像、音频）用卷积 (Krizhevsky et al., 2012; Goodfellow et al.,
-  2016)；序列默认用 Transformer，高度并行是它取代循环网络的原因 (Vaswani et al., 2017;
-  Hochreiter & Schmidhuber, 1997)，循环网络只在小数据或严格流式约束下才考虑【经验】；结构化表格
-  先用树模型 (Breiman, 2001a)。
-- 数据少时强偏置的架构更稳，数据多时弱偏置架构靠规模追上【经验】；没有免费的午餐，脱离任务没有"最
-  好的架构" (Wolpert, 1996)。
-- 长序列先算注意力的二次开销，位置信息要另外给 (Vaswani et al., 2017)。
-- 复杂架构不比简单基线好，就没有理由用【经验】；新模块的增益要能追到来源 (Lipton & Steinhardt, 2019)。
+**Choosing an architecture**
+- Choose inductive bias by data structure: grid data (images, audio) → convolution (Krizhevsky et al., 2012; Goodfellow et al., 2016); sequences → Transformer by default, whose high parallelism is why it replaced recurrent networks (Vaswani et al., 2017; Hochreiter & Schmidhuber, 1997); consider recurrent networks only for small data or strict streaming constraints [Experience]; structured tabular data → tree models first (Breiman, 2001a).
+- With little data, strongly biased architectures are more stable; with lots of data, weakly biased architectures catch up through scale [Experience]; no free lunch—there is no “best architecture” detached from the task (Wolpert, 1996).
+- For long sequences, first account for the quadratic cost of attention and supply positional information separately (Vaswani et al., 2017).
+- If a complex architecture is no better than a simple baseline, there is no reason to use it [Experience]; a new module's gain must be traceable to its source (Lipton & Steinhardt, 2019).
 
-**深网络训练不稳**
-- 先加残差连接，把深度问题当优化问题处理，不要当过拟合去加正则化 (He et al., 2016)。
-- 归一化层让深层训练对初始化与学习率不那么敏感，可以用更大的学习率 (Ioffe & Szegedy, 2015)。
-- 先过拟合一个小批次确认管线没问题，再上全量【经验】。
+**When deep networks train unstably**
+- Add residual connections first and treat depth as an optimization problem, not as overfitting to regularize away (He et al., 2016).
+- Normalization layers make deep training less sensitive to initialization and learning rate, allowing larger learning rates (Ioffe & Szegedy, 2015).
+- Overfit a single small batch to confirm the pipeline is sound before running on the full dataset [Experience].
 
-**选生成模型**
-- 要显式密度、要稳定扩展、要生成离散文本 → 自回归 (Brown et al., 2020)。
-- 要高保真图像或连续信号、能接受多步采样 → 扩散；蒸馏与确定性采样器可缓解延迟 (Ho et al., 2020)。
-- 要单步快采样、且有能力驾驭不稳定的训练 → GAN，接受模式坍塌 (Goodfellow et al., 2014)。
-- 要结构化潜空间与显式变分下界 → VAE，接受样本偏糊 (Kingma & Welling, 2013)。
+**Choosing a generative model**
+- Explicit density, stable scaling, discrete text generation → autoregressive (Brown et al., 2020).
+- High-fidelity images or continuous signals and multi-step sampling is acceptable → diffusion; distillation and deterministic samplers can mitigate latency (Ho et al., 2020).
+- Fast single-step sampling and you can handle unstable training → GAN, accepting mode collapse (Goodfellow et al., 2014).
+- Structured latent space and an explicit variational lower bound → VAE, accepting slightly blurry samples (Kingma & Welling, 2013).
 
-**规划训练预算**
-- 用小模型拟合幂律，再外推到目标算力 (Kaplan et al., 2020)；外推的是损失，不是某个任务的分数。
-- 默认按参数与数据同步扩展配比 (Hoffmann et al., 2022)；推理成本主导时有意过训练小模型。
-- 报告训练与调参的算力、能耗与成本；别把早年的估算当成当前固定值 (Strubell et al., 2019)。
-- 别从小模型推断"任务做不了"，也别拿"涌现"做规划依据；换连续指标看曲线 (Wei et al., 2022b;
-  Schaeffer et al., 2023)。
+**Planning a training budget**
+- Fit power laws on small models, then extrapolate to the target compute (Kaplan et al., 2020); what is extrapolated is loss, not any task's score.
+- By default scale parameters and data together (Hoffmann et al., 2022); when inference cost dominates, deliberately overtrain a smaller model.
+- Report compute, energy, and cost for both training and tuning; do not treat early estimates as current fixed values (Strubell et al., 2019).
+- Do not infer from small models that “the task can't be done”, and do not plan on “emergence”; look at curves with continuous metrics (Wei et al., 2022b; Schaeffer et al., 2023).
 
-**迁移学习**
-- 从预训练模型出发：理解类任务用双向编码器加微调 (Devlin et al., 2019)；要生成、或任务描述本身就是
-  接口的场景，用自回归模型加少样本示例 (Brown et al., 2020)。
-- 【经验】先提示与少样本示例，再轻量适配，最后才全量微调；数据极多、分布与预训练语料差得远、或延迟
-  要求苛刻时，才考虑从零训练。
-- 预训练模型的表征仍依赖捷径，下游高分不等于鲁棒 (Geirhos et al., 2020)；ImageNet 上的高准确率也不
-  等于场景理解 (Deng et al., 2009)。
+**Transfer learning**
+- Start from a pretrained model: understanding tasks use a bidirectional encoder plus fine-tuning (Devlin et al., 2019); generation tasks, or scenarios where the task description itself is the interface, use an autoregressive model with few-shot examples (Brown et al., 2020).
+- [Experience] Prompting and few-shot examples first, then lightweight adaptation, then full fine-tuning; consider training from scratch only with very large data, a distribution far from the pretraining corpus, or strict latency requirements.
+- Pretrained representations still rely on shortcuts, and high downstream scores do not mean robustness (Geirhos et al., 2020); high accuracy on ImageNet does not equal scene understanding (Deng et al., 2009).
 
-## 常见误区
+## Common misconceptions
 
-| 常见说法 | 学科内怎么看 | 依据 |
+| Common claim | What the discipline says | Basis |
 |---|---|---|
-| 网络加深后变差，是过拟合了 | 是退化：训练误差本身在升；残差连接解决 | (He et al., 2016) |
-| 感知机算不了异或，所以神经网络不行 | 证明只针对单层；多层加反向传播就绕过了 | (Minsky & Papert, 1969; Rumelhart et al., 1986) |
-| 新架构一定比旧架构好 | 架构是归纳偏置，和数据结构、数据量匹配才好 | (Wolpert, 1996) |
-| Transformer 没有归纳偏置，哪里都能用 | 缺位置偏置、注意力二次开销；长上下文要专门机制 | (Vaswani et al., 2017) |
-| 参数越多越好，预算全砸参数 | 给定算力下参数与数据要同步扩展；既有模型普遍训练不足 | (Hoffmann et al., 2022) |
-| Chinchilla 配比是所有模型的标配 | 它最小化训练算力；推理成本主导时要过训练小模型 | (Hoffmann et al., 2022) |
-| GAN 不稳定是调参没调好 | 极小极大博弈本身就带来不稳定、梯度消失与模式坍塌 | (Goodfellow et al., 2014) |
-| 扩散模型采样慢，优化一下工程就好 | 多步去噪是机制性的，只能缓解 | (Ho et al., 2020) |
-| 损失还在降，任务分数也会跟着涨 | 下游指标不总随损失平滑改善 | (Kaplan et al., 2020) |
-| 小模型做不了，这条路就走不通 | 小模型接近随机不排除大模型跨过阈值；但"涌现"也可能是度量假象 | (Wei et al., 2022b; Schaeffer et al., 2023) |
+| Deeper networks get worse, so they are overfitting | It is degradation: training error itself rises; residual connections fix it | (He et al., 2016) |
+| The perceptron cannot compute XOR, so neural networks are no good | The proof covers single layers only; multiple layers plus backpropagation get around it | (Minsky & Papert, 1969; Rumelhart et al., 1986) |
+| New architectures are always better than old ones | An architecture is an inductive bias; it is only good if it matches the data structure and data volume | (Wolpert, 1996) |
+| Transformers have no inductive bias and work everywhere | No positional bias, quadratic attention cost; long context needs dedicated mechanisms | (Vaswani et al., 2017) |
+| More parameters is always better; put the whole budget into parameters | Given compute, parameters and data should scale together; existing models were generally undertrained | (Hoffmann et al., 2022) |
+| The Chinchilla ratio is the default for every model | It minimizes training compute; when inference cost dominates, overtrain a smaller model | (Hoffmann et al., 2022) |
+| GAN instability is just bad tuning | The minimax game itself brings instability, vanishing gradients, and mode collapse | (Goodfellow et al., 2014) |
+| Diffusion sampling is slow; a bit of engineering will fix it | Multi-step denoising is mechanistic and can only be mitigated | (Ho et al., 2020) |
+| Loss is still falling, so task scores will rise too | Downstream metrics do not always improve smoothly with loss | (Kaplan et al., 2020) |
+| Small models can't do it, so the approach is a dead end | Near-random small models do not rule out large models crossing a threshold; but “emergence” may be a measurement artifact | (Wei et al., 2022b; Schaeffer et al., 2023) |
 
-## 争议与前沿
+## Disputes and frontier
 
-- **通用方法还是领域偏置**：Sutton (2019) 认为靠算力扩展的通用方法长期胜过手工知识；另一边的证据是
-  通用网络离不开归纳偏置 (Wolpert, 1996)，ImageNet 上训练的分类器仍依赖纹理这类捷径 (Geirhos et al.,
-  2020)。这是经验规律加价值判断的混合：算力充足、任务可验证时偏向通用方法；数据少、安全攸关时偏向
-  显式偏置。
-- **参数还是数据**：Kaplan et al. (2020) 的配比被 Hoffmann et al. (2022) 修正，已成主流做法；但后者只
-  对训练算力最优，推理场景的结论反过来。
-- **涌现是不是假象**：Wei et al. (2022b) 与 Schaeffer et al. (2023) 两派都要给（见核心观点第 7 条）。
-- **归一化为什么有效**：原始解释是消除内部协变量偏移 (Ioffe & Szegedy, 2015)，后续研究认为真正作用是
-  让优化地形更平滑 (Santurkar et al., 2018)——机制未定，初步证据。
-- **过参数化为什么能泛化**：能拟合随机标签还能泛化，显式容量界解释不了 (Zhang et al., 2021)；细节在
-  `learning-and-generalization.md`。
+- **General methods or domain bias**: Sutton (2019) argues general methods that scale with compute beat hand-crafted knowledge in the long run; evidence on the other side is that general networks cannot do without inductive bias (Wolpert, 1996), and classifiers trained on ImageNet still rely on shortcuts such as texture (Geirhos et al., 2020). This mixes an empirical regularity with a value judgment: lean toward general methods when compute is abundant and tasks are verifiable; lean toward explicit bias when data is scarce and safety is critical.
+- **Parameters or data**: the Kaplan et al. (2020) ratio was corrected by Hoffmann et al. (2022) and the latter is now mainstream practice; but it is only optimal for training compute, and inference-heavy settings reverse the conclusion.
+- **Is emergence an artifact**: give both camps—Wei et al. (2022b) and Schaeffer et al. (2023) (see core claim 7).
+- **Why normalization works**: the original explanation was removing internal covariate shift (Ioffe & Szegedy, 2015); later work argues its real effect is smoothing the optimization landscape (Santurkar et al., 2018)—mechanism unsettled, preliminary evidence.
+- **Why overparameterization generalizes**: networks can fit random labels and still generalize, which explicit capacity bounds cannot explain (Zhang et al., 2021); details in `learning-and-generalization.md`.
 
-## 引用边界
+## Citation boundaries
 
-- Goodfellow et al. (2016) 是教科书，成书时没有 Transformer、扩散模型与规模律，不支持当代架构的结论；
-  Goodfellow et al. (2014) 是 GAN 原文，两条不要混。LeCun et al. (2015) 是另一篇综述，只支持"深度学习
-  是什么"的通识，不支持性能结论。
-- Krizhevsky et al. (2012)：封闭集有监督图像分类；后续研究表明其表征脆弱于纹理偏置与对抗扰动。
-- He et al. (2016)：解决深度优化与梯度传播，不保证测试泛化或抗分布偏移。
-- Rumelhart et al. (1986)：反向传播的算法基石；早期方法训练不了极深架构。
-- Minsky & Papert (1969)：不可能性证明只针对单层及受限局部感知机，常被误引为"神经网络整体不行"。
-- Hochreiter & Schmidhuber (1997)：两位作者要写全；循环结构的串行依赖限制大规模并行训练，现代语言
-  建模里已被 Transformer 取代。
-- Vaswani et al. (2017)：注意力二次增长；缺天然位置偏置，长上下文与位置外推要专门机制。
-- Kingma & Welling (2013)：按 arXiv 注册年份写 2013，不是会议版的 2014。
-- Goodfellow et al. (2014)：同样按 arXiv 注册年份写 2014。
-- Ho et al. (2020)：采样延迟可经蒸馏与确定性采样器缓解，但不是零成本；离散文本生成上不如自回归直接。
-- Kaplan et al. (2020)：固定学习率调度、超参未充分调优，高估了参数相对数据的权重。
-- Hoffmann et al. (2022)：训练算力最优，不是推理成本最优。
-- Wei et al. (2022b) 是涌现能力那篇，带后缀；思维链是 Wei et al. (2022a)。
-- Schaeffer et al. (2023)：驳斥的是"不可预测涌现"，不否认"到某规模才可用"的工程门槛。
-- Sutton (2019)：方法学随笔，不是定量研究；不能推成"数据质量、形式化、安全约束无价值"。
-- Deng et al. (2009)：单标签物体分类，有标签噪声与地理文化偏差。Strubell et al. (2019)：碳排数字依赖
-  电网、硬件与是否计入研发期实验，不可当当前固定值。
-- Devlin et al. (2019) 与 Brown et al. (2020)：前者是理解类任务的编码器，后者是少样本生成；各自的边界
-  见 `llms.md`。
+- Goodfellow et al. (2016) is a textbook written before Transformers, diffusion models, and scaling laws, so it does not support conclusions about contemporary architectures; Goodfellow et al. (2014) is the original GAN paper—do not confuse the two. LeCun et al. (2015) is another review, supporting only general knowledge of what deep learning is, not performance claims.
+- Krizhevsky et al. (2012): closed-set supervised image classification; later work shows its representations are fragile to texture bias and adversarial perturbations.
+- He et al. (2016): solves depth optimization and gradient propagation; does not guarantee test generalization or robustness to distribution shift.
+- Rumelhart et al. (1986): the algorithmic cornerstone of backpropagation; early methods could not train very deep architectures.
+- Minsky & Papert (1969): the impossibility proof covers only single-layer and restricted local perceptrons, and is often mis-cited as “neural networks as a whole don't work”.
+- Hochreiter & Schmidhuber (1997): cite both authors in full; the sequential dependency of recurrent structures limits large-scale parallel training, and Transformers have replaced them in modern language modeling.
+- Vaswani et al. (2017): quadratic attention growth; lacks a natural positional bias, so long context and positional extrapolation need dedicated mechanisms.
+- Kingma & Welling (2013): cite 2013 per the arXiv registry, not the 2014 conference version.
+- Goodfellow et al. (2014): likewise 2014 per the arXiv registry.
+- Ho et al. (2020): sampling latency can be mitigated by distillation and deterministic samplers, but not at zero cost; less direct than autoregression for discrete text generation.
+- Kaplan et al. (2020): fixed learning-rate schedule and insufficiently tuned hyperparameters; overestimated the weight of parameters relative to data.
+- Hoffmann et al. (2022): optimal for training compute, not for inference cost.
+- Wei et al. (2022b) is the emergent-abilities paper, with the suffix; chain-of-thought is Wei et al. (2022a).
+- Schaeffer et al. (2023): refutes “unpredictable emergence”, does not deny the engineering threshold of “usable only at some scale”.
+- Sutton (2019): a methodological essay, not quantitative research; cannot be stretched to “data quality, formalization, and safety constraints are worthless”.
+- Deng et al. (2009): single-label object classification, with label noise and geographic/cultural bias. Strubell et al. (2019): carbon numbers depend on the grid, hardware, and whether R&D experiments are counted; not current fixed values.
+- Devlin et al. (2019) and Brown et al. (2020): the former is an encoder for understanding tasks, the latter few-shot generation; for their respective boundaries see `llms.md`.

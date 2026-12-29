@@ -1,152 +1,93 @@
-# 思想史与智能观：AI 这个学科怎么理解"智能"
+# History of ideas and views of intelligence: how AI as a discipline understands “intelligence”
 
-回答"什么算智能""AI 能不能做 X""这算不算理解""AI 的未来会怎样"这类问题。用户在讨论 AI 的能力边界、
-AI 的历史与寒冬、图灵测试与中文房间、符号主义与联结主义之争、具身智能、大模型算不算通用智能时读。
-训练与泛化的机制在 `learning-and-generalization.md`，架构与规模在 `deep-learning-and-scaling.md`。
+Answers questions such as “What counts as intelligence?”, “Can AI do X?”, “Is this understanding?”, and “What is the future of AI?” Read it when the user is discussing the boundaries of AI capability, the history and winters of AI, the Turing test and the Chinese room, the dispute between symbolic AI and connectionism, embodied intelligence, or whether large models count as general intelligence. For the mechanisms of training and generalization see `learning-and-generalization.md`; for architecture and scale see `deep-learning-and-scaling.md`.
 
-## 核心观点
+## Core claims
 
-1. **AI 学科对"智能"的回答一直是操作性的：先规定"怎么算做到了"，再谈"是不是智能"。** Turing (1950) 用
-   模仿游戏（后称图灵测试）替换"机器能否思考"这个无法精确定义的问题；Newell & Simon (1976) 把一般智能行为
-   等同于物理符号系统的运作；Russell & Norvig (2020) 把学科统一在"理性智能体"（rational agent）框架下；
-   Silver et al. (2021) 则假设语言、感知、社会智能等各类能力都是奖励最大化的副产品。这些是彼此不同的判据和
-   研究纲领，不是同一个概念的几种说法。所以"AI 有没有智能"要先问"按哪个判据"——判据不同，答案可以相反。
+1. **AI's answer to “what is intelligence” has always been operational: first stipulate what counts as success, then argue about whether it is intelligence.** Turing (1950) replaced the unanswerable question “Can machines think?” with the imitation game (later called the Turing test); Newell & Simon (1976) equated general intelligent behavior with the operation of physical symbol systems; Russell & Norvig (2020) unified the field under the “rational agent” framework; Silver et al. (2021) hypothesized that language, perception, social intelligence, and other capabilities are all byproducts of reward maximization. These are distinct criteria and research programs, not several formulations of one concept. So “does AI have intelligence?” first requires asking “under which criterion?”—different criteria can give opposite answers.
 
-2. **图灵测试和中文房间回答的是两个不同的问题：行为上能不能冒充，和冒充算不算理解。** Turing (1950) 的立场是
-   方法论的：既然"思考"无法精确定义，就用可观测的对话表现来讨论机器智能。Searle (1980) 的中文房间针对的是
-   "强 AI"——运行恰当的程序就拥有心智与理解；他的结论是纯句法操作不足以产生语义和意向性。"弱 AI"（程序
-   只是研究心智的工具）不在他的攻击范围内。内行的用法：谈工程能力用行为判据，谈理解与意识时不要拿行为判据
-   冒充证据。证据强度：这是哲学立场之争，文献只能厘清两边各自主张什么，不能裁决。
+2. **The Turing test and the Chinese room answer two different questions: whether a system can pass as human in behavior, and whether passing counts as understanding.** Turing (1950) takes a methodological stance: since “thinking” cannot be defined precisely, discuss machine intelligence through observable conversational behavior. The Chinese room argument of Searle (1980) targets “strong AI”—that running the right program confers a mind and understanding; his conclusion is that purely syntactic manipulation is insufficient for semantics and intentionality. “Weak AI” (programs as tools for studying the mind) is outside his attack. Insider usage: use behavioral criteria for engineering capability, and do not pass behavioral criteria off as evidence about understanding or consciousness. Strength of evidence: this is a dispute over philosophical positions; the literature can only clarify what each side claims, not adjudicate.
 
-3. **符号系统假设是可检验的假说，不是定理；它在可形式化的领域赢了，在感知与运动上受挫。** Newell & Simon
-   (1976) 主张物理符号系统（physical symbol system）是一般智能行为的必要且充分条件，并以启发式搜索为核心
-   机制。这个纲领在棋类、定理证明这类规则清晰的问题上有产出。更早的 Samuel (1959) 跳棋程序靠规则、胜负反馈
-   和特征权重调整就下过了程序作者本人，是"机器学习"一词的早期范例——但它同样依赖人工设计特征和封闭规则。
-   "充分性"从未被证明；在感知、运动控制与模糊模式识别上，这个假设后来受到联结主义与具身智能的强力挑战。
+3. **The physical symbol system hypothesis is a testable hypothesis, not a theorem; it won in domains that can be formalized and stumbled on perception and motor control.** Newell & Simon (1976) argued that a physical symbol system is a necessary and sufficient condition for general intelligent action, with heuristic search as the core mechanism. The program produced results on clearly rule-governed problems such as chess and theorem proving. Earlier, the checkers program of Samuel (1959), using rules, win/loss feedback, and feature-weight adjustment, beat the program's own author—an early example of “machine learning”—but it likewise relied on hand-designed features and closed rules. “Sufficiency” has never been proved; on perception, motor control, and fuzzy pattern recognition the hypothesis was later strongly challenged by connectionism and embodied intelligence.
 
-4. **莫拉维克悖论：人觉得难的，机器反而容易；人觉得容易的，机器反而极难。** Moravec (1988) 指出，下棋、
-   逻辑演算这类高阶抽象推理相对容易让计算机做到，而感知与运动这类人不用思考就完成的技能极难，因为后者凝聚
-   了漫长的生物演化。它推翻的常识是"推理是智力的最高级形式"。回答"AI 能不能做 X"先分类：形式化程度高、反馈
-   清晰、可以廉价试错的任务，机器早已占优——围棋规则明确、可高速精确模拟 (Silver et al., 2017)；需要感知、
-   运动、常识或开放世界交互的任务难得多。边界：这是经验洞察而非定律，大规模视觉与多模态模型正在改变部分
-   感知子任务的难度。
+4. **Moravec's paradox: what people find hard, machines find easy; what people find easy, machines find extremely hard.** Moravec (1988) pointed out that high-level abstract reasoning such as chess and logic is relatively easy for computers, whereas perception and motor skills that people perform without thinking are extremely hard, because the latter embody long biological evolution. The common sense it overturns is that “reasoning is the highest form of intelligence.” To answer “can AI do X,” classify first: tasks with a high degree of formalization, clear feedback, and cheap trial and error have long favored machines—Go has explicit rules and can be simulated quickly and exactly (Silver et al., 2017); tasks needing perception, motion, common sense, or open-world interaction are far harder. Boundary: this is an empirical insight, not a law; large-scale vision and multimodal models are changing the difficulty of some perceptual subtasks.
 
-5. **联结主义换掉的不是算法，而是"知识放在哪里"：从显式规则到分布式表征。** 思想源头是 McCulloch & Pitts
-   (1943) 把神经元建成阈值逻辑单元、证明这类网络能计算逻辑函数。Minsky & Papert (1969) 证明单层感知机算不了
-   XOR、连通性这类线性不可分的函数，直接促成了联结主义的第一次退潮——后人常把它误引成"神经网络整体不行"，
-   其实多层非线性网络不受此限。Rumelhart et al. (1986) 的反向传播（back-propagation）让隐藏层的分布式表征
-   可以端到端学出来，联结主义才成为可规模化的纲领。边界：反向传播本身没能让极深网络稳定训练，梯度消失、
-   初始化、激活函数、残差与归一化等配套技术成熟后，规模潜力才释放出来。
+5. **What connectionism replaced was not the algorithm but where knowledge lives: from explicit rules to distributed representations.** The intellectual source is McCulloch & Pitts (1943), who modeled neurons as threshold logic units and showed such networks can compute logical functions. Minsky & Papert (1969) proved that a single-layer perceptron cannot compute linearly inseparable functions such as XOR and connectivity, directly causing connectionism's first retreat—later often misquoted as “neural networks as a whole don't work,” though multilayer nonlinear networks are not subject to the proof. Backpropagation from Rumelhart et al. (1986) made distributed hidden-layer representations learnable end to end, and only then did connectionism become a scalable program. Boundary: backpropagation alone did not make very deep networks trainable; scaling potential was released only after vanishing gradients, initialization, activation functions, residuals, and normalization matured.
 
-6. **反对符号主义的一侧分成两支：一支主张智能从与环境的实时耦合中涌现，另一支主张要靠更强的内在结构。**
-   Brooks (1991) 批评符号主义依赖显式的内部世界模型和中央推理，主张世界本身就是最好的模型，智能自下而上地
-   从感知与行动的具身耦合中涌现（包容架构，subsumption architecture）。Lake et al. (2017) 从认知科学出发给出
-   相反的处方：类人的学习需要因果世界模型、直觉物理与直觉心理学、组合性和学会学习。两支都认为纯模式识别
-   缺了东西，但对"缺的是什么"答案相反——一边去掉内部模型、拥抱交互，一边加进更强的结构。边界：纯反应式
-   架构在避障和简单控制上有效，但缺乏长期规划与抽象推理。
+6. **The anti-symbolic side splits in two: one camp argues intelligence emerges from real-time coupling with the environment, the other that stronger internal structure is needed.** Brooks (1991) criticized symbolic AI's reliance on explicit internal world models and central reasoning, arguing that the world is its own best model and intelligence emerges bottom-up from the embodied coupling of perception and action (the subsumption architecture). Lake et al. (2017), from cognitive science, give the opposite prescription: human-like learning needs causal world models, intuitive physics and intuitive psychology, compositionality, and learning to learn. Both camps hold that pure pattern recognition is missing something, but they give opposite answers to “what is missing”—one removes internal models and embraces interaction, the other adds stronger structure. Boundary: purely reactive architectures work for obstacle avoidance and simple control, but lack long-term planning and abstract reasoning.
 
-7. **深度学习的胜利和基础模型的登场，改变的是"做一个 AI 系统"的含义：从为任务建模，变成适配一个通用模型。**
-   ImageNet 提供了大规模、开放的真实图像基准 (Deng et al., 2009)；GPU 训练的卷积网络把手工特征方法远远甩开
-   (Krizhevsky et al., 2012)。测试损失随参数、数据、算力平滑地按幂律变化 (Kaplan et al., 2020)，给定算力下
-   参数与数据要同步扩展 (Hoffmann et al., 2022)。Bommasani et al. (2021) 把这条路线命名为"基础模型"
-   （foundation models）：广谱数据上自监督预训练，再适配到多种下游任务；涌现与同质化既是优势，也是单点失效
-   的来源。边界：幂律描述的是损失，下游任务指标并不总随之平滑改善 (Kaplan et al., 2020)。
+7. **The victory of deep learning and the arrival of foundation models changed what “building an AI system” means: from modeling a task to adapting a general model.** ImageNet provided a large-scale, open benchmark of real images (Deng et al., 2009); GPU-trained convolutional networks left hand-crafted feature methods far behind (Krizhevsky et al., 2012). Test loss changes smoothly as a power law with parameters, data, and compute (Kaplan et al., 2020); for a given compute budget, parameters and data should scale together (Hoffmann et al., 2022). Bommasani et al. (2021) named this route “foundation models”: self-supervised pretraining on broad data, then adaptation to many downstream tasks; emergence and homogenization are both advantages and sources of single-point failure. Boundary: power laws describe loss, and downstream task metrics do not always improve smoothly with it (Kaplan et al., 2020).
 
-8. **苦涩的教训是一方立场，不是实证结论；另一派主张把结构设计进去。** Sutton (2019) 总结七十年 AI 研究的
-   教训：把人类知识硬编码进算法的做法，长期总败给靠算力扩展的通用搜索与学习方法。它是一篇方法学史观随笔，
-   不是定量研究，不能极端化为"数据质量、问题形式化、外部工具与安全约束毫无价值"——通用学习仍需要恰当的
-   归纳偏置和可验证的目标。Lake et al. (2017) 代表相反处方（见第 6 条）。回答"靠规模还是靠设计"时两派都要给。
+8. **The bitter lesson is a position, not an empirical finding; the other camp argues for designing structure in.** Sutton (2019) distills seventy years of AI research: hard-coding human knowledge into algorithms has, over the long run, always lost to general search and learning methods that scale with compute. It is a methodological history essay, not a quantitative study, and cannot be taken to extremes as “data quality, problem formalization, external tools, and safety constraints are worthless”—general learning still needs the right inductive biases and verifiable objectives. Lake et al. (2017) represent the opposite prescription (see item 6). When answering “scale or design?”, give both camps.
 
-9. **两次寒冬的教训：预测 AI 时最大的错误来源，是把容易度量的窄域演示外推成通用能力。** 上世纪 70 年代
-   中期和 80 年代末到 90 年代初两次经费与信心的大退潮，都发生在高承诺之后——承诺把棋类、对话程序、专家
-   系统这类窄域演示读成了通用能力的萌芽。这段历史教科书里有梳理 (Russell & Norvig, 2020)；"窄域外推"
-   这条归纳是我们的判断，不是文献结论。莫拉维克悖论早就给出了机制
-   (Moravec, 1988)；围棋那类成功依赖确定性、完美信息和高速模拟器 (Silver et al., 2017)。到了大模型时代，
-   研究者自己的预期仍然高度分歧：Grace et al. (2025) 对 2,778 名研究者的问卷显示，受访者对高阶机器智能的
-   时间表和极端负面后果的概率估计极不一致——这是主观概率，不是可行性预测。
+9. **The lesson of two winters: the biggest source of error in predicting AI is extrapolating easily measured narrow-domain demos into general capability.** The two major retreats in funding and confidence—the mid-1970s and the late 1980s to early 1990s—both followed high promises that read narrow demos such as chess, dialogue programs, and expert systems as the bud of general capability. Textbooks cover this history (Russell & Norvig, 2020); the “narrow-domain extrapolation” generalization is our judgment, not a literature conclusion. Moravec's paradox already gave the mechanism (Moravec, 1988); successes like Go rely on determinism, perfect information, and a fast simulator (Silver et al., 2017). In the LLM era, researchers' own expectations remain highly divided: A survey by Grace et al. (2025) of 2,778 researchers found widely divergent estimates of timelines for high-level machine intelligence and of the probability of extreme negative outcomes—these are subjective probabilities, not feasibility forecasts.
 
-## 给建议时怎么用
+## How to use this when giving advice
 
-**回答"AI 能不能做 X"**
-- 先给任务分类：输入是否形式化、反馈是否清晰廉价、错误代价多大、是否依赖感知运动或常识 (Moravec, 1988)。
-  规则清晰且可模拟的领域可以乐观 (Silver et al., 2017)；开放场景要保守。
-- 区分三种主张：论文里有演示、基准上有分数、部署中可靠。三者证据强度递减；从分数到可靠之间还隔着分布偏移
-  与压力测试 (Recht et al., 2019; D'Amour et al., 2022)。
-- 涉及大模型时，别把语言流利当成推理或规划能力 (Mahowald et al., 2024; Kambhampati et al., 2024)；任务的
-  表面难度也预示不了它是否在模型能力之内 (Dell'Acqua et al., 2023)。
-- 说清判断是哪一类：基于文献的机制推断、基于同类案例的类比，还是经验；时间表预测一律标为主观估计
-  (Grace et al., 2025)。
+**Answering “Can AI do X?”**
+- Classify the task first: is the input formalized, is feedback clear and cheap, what is the cost of errors, does it depend on perception, motion, or common sense (Moravec, 1988). Domains with clear rules and simulators can be optimistic (Silver et al., 2017); open-ended settings call for caution.
+- Distinguish three claims: demonstrated in a paper, scored on a benchmark, reliable in deployment. Evidence strength decreases across the three; between scores and reliability lie distribution shift and stress tests (Recht et al., 2019; D'Amour et al., 2022).
+- For LLMs, do not mistake fluency for reasoning or planning ability (Mahowald et al., 2024; Kambhampati et al., 2024); the surface difficulty of a task also does not predict whether it is within the model's capability (Dell'Acqua et al., 2023).
+- State what kind of judgment you are giving: mechanism inference from the literature, analogy from similar cases, or experience; label all timeline forecasts as subjective estimates (Grace et al., 2025).
 
-**回答"这算不算智能 / 它理解了吗"**
-- 先问判据：对话不可区分 (Turing, 1950)、符号操作 (Newell & Simon, 1976)、奖励最大化 (Silver et al., 2021)、
-  理性行为 (Russell & Norvig, 2020)——同一个系统按不同判据可以得到不同答案。
-- 把"行为上做到了"和"拥有理解或意识"分开；后者是哲学与认知科学问题，行为等价不是证据 (Turing, 1950;
-  Searle, 1980)。别用中文房间去否认工程可行性，也别用通过测试去宣称理解。
-- 大模型的讨论用"形式语言能力 / 功能语言能力"这对概念更精确 (Mahowald et al., 2024)；纯文本训练与意义接地
-  之间的张力见 Bender & Koller (2020)。评的是纯语言模型还是带工具的复合系统，结论不同。
+**Answering “Is this intelligence? Does it understand?”**
+- Ask the criterion first: indistinguishability in dialogue (Turing, 1950), symbol manipulation (Newell & Simon, 1976), reward maximization (Silver et al., 2021), rational behavior (Russell & Norvig, 2020)—the same system can get different answers under different criteria.
+- Separate “doing it behaviorally” from “having understanding or consciousness”; the latter is a philosophical and cognitive-science question, and behavioral equivalence is not evidence (Turing, 1950; Searle, 1980). Do not use the Chinese room to deny engineering feasibility, nor passing the test to claim understanding.
+- For LLMs, the pair “formal linguistic competence / functional linguistic competence” is more precise (Mahowald et al., 2024); for the tension between text-only training and grounding of meaning see Bender & Koller (2020). Whether you are evaluating a pure language model or a tool-augmented composite system changes the conclusion.
 
-**判断一条技术路线：靠规模还是靠设计**
-- 两派都摆出来：Sutton (2019) 的"算力加通用方法"对 Lake et al. (2017) 的"因果模型与直觉理论"。
-- 没有免费的午餐：任何通用方法都带隐含先验，先验来自数据、架构或任务结构 (Wolpert, 1996)——"规模解决
-  一切"的说法漏掉了"先验放在哪里"这个问题。
-- 需要严格约束的任务，把大模型当候选生成器、外部符号验证器当裁判 (Kambhampati et al., 2024)。
+**Judging a technical route: scale or design**
+- Lay out both camps: the “compute plus general methods” of Sutton (2019) versus the “causal models and intuitive theories” of Lake et al. (2017).
+- No free lunch: any general method carries implicit priors, which come from data, architecture, or task structure (Wolpert, 1996)—“scale solves everything” misses the question of where the prior goes.
+- For tasks with strict constraints, treat the LLM as a candidate generator and an external symbolic verifier as the judge (Kambhampati et al., 2024).
 
-**读 AI 的历史叙述或论文引言**
-- 看到"Minsky 和 Papert 证明了神经网络不行"，纠正为单层 (Minsky & Papert, 1969)。
-- 看到"涌现能力证明量变引起质变"，对照度量假象的批评 (Wei et al., 2022b; Schaeffer et al., 2023)。
-- 看到"基础模型带来质变"，记得 Bommasani et al. (2021) 自己关于涌现的表述后来被修正。
-- 引用"苦涩的教训"时标明是随笔 (Sutton, 2019)；引用教科书时注意 Russell & Norvig (2020) 对大模型时代的
-  覆盖有限。
+**Reading AI history narratives or paper introductions**
+- Seeing “Minsky and Papert proved neural networks don't work,” correct it to single-layer (Minsky & Papert, 1969).
+- Seeing “emergent abilities prove quantitative change becomes qualitative change,” compare the critiques of measurement artifacts (Wei et al., 2022b; Schaeffer et al., 2023).
+- Seeing “foundation models bring a qualitative change,” remember that Bommasani et al. (2021) later revised their own statements about emergence.
+- When citing “the bitter lesson,” note it is an essay (Sutton, 2019); when citing the textbook, note that Russell & Norvig (2020) give limited coverage of the LLM era.
 
-## 常见误区
+## Common misconceptions
 
-| 常见说法 | 学科内怎么看 | 依据 |
+| Common claim | What the discipline says | Basis |
 |---|---|---|
-| 模型通过了图灵测试，所以它有智能、有理解 | 图灵测试只看对话表现；行为等价不证明理解或意识 | (Turing, 1950; Searle, 1980) |
-| 中文房间证明了 AI 永远不会思考 | 它针对的是"强 AI"的意向性主张，不否认工程上做到或超过人类任务表现 | (Searle, 1980) |
-| Minsky 和 Papert 证明了神经网络不行 | 证明只针对单层感知机；多层非线性网络不受此限 | (Minsky & Papert, 1969) |
-| 符号主义已经过时，搜索与知识表示没用了 | 符号系统假设是受挑战的假说，不是被证伪的；需要严格约束的任务仍靠外部符号验证器把关 | (Newell & Simon, 1976; Kambhampati et al., 2024) |
-| AI 下围棋都赢了，做家务、开车还会远吗 | 莫拉维克悖论：感知运动比抽象推理难；围棋有完美模拟器 | (Moravec, 1988; Silver et al., 2017) |
-| AI 的进步是线性的，只会越来越快 | 历史上有两次寒冬（学科通识）；研究者对时间表的估计高度分歧 | (Grace et al., 2025) |
-| 大模型说话流利，所以它能推理、能规划 | 形式语言能力不等于功能语言能力；自主规划不可靠 | (Mahowald et al., 2024; Kambhampati et al., 2024) |
-| 涌现能力说明量变引起了质变 | 多数涌现案例来自非线性或不连续的度量 | (Wei et al., 2022b; Schaeffer et al., 2023) |
-| 苦涩的教训说领域知识和结构设计都没用 | 是方法学随笔；通用学习仍需要归纳偏置与可验证目标 | (Sutton, 2019; Lake et al., 2017) |
-| 具身智能只是一句"要给 AI 一个身体"的口号 | 核心主张是智能从感知与行动的实时耦合中涌现，不必先有显式世界模型；但纯反应式不够 | (Brooks, 1991) |
-| 基础模型只是"更大的预训练模型" | 是范式：系统由适配而来；同质化带来单点失效 | (Bommasani et al., 2021) |
-| 专家对 AI 的未来已有共识 | 问卷显示预期高度分歧、不确定性极高 | (Grace et al., 2025) |
+| A model passed the Turing test, so it is intelligent and understands | The Turing test looks only at conversational behavior; behavioral equivalence does not prove understanding or consciousness | (Turing, 1950; Searle, 1980) |
+| The Chinese room proves AI will never think | It targets the intentionality claims of “strong AI,” not engineering performance at or beyond human level | (Searle, 1980) |
+| Minsky and Papert proved neural networks don't work | The proof covers single-layer perceptrons only; multilayer nonlinear networks are not subject to it | (Minsky & Papert, 1969) |
+| Symbolic AI is obsolete; search and knowledge representation are useless | The physical symbol system hypothesis is a challenged hypothesis, not a falsified one; tasks with strict constraints still rely on external symbolic verifiers | (Newell & Simon, 1976; Kambhampati et al., 2024) |
+| AI beats humans at Go, so housework and driving can't be far behind | Moravec's paradox: sensorimotor skills are harder than abstract reasoning; Go has a perfect simulator | (Moravec, 1988; Silver et al., 2017) |
+| AI progress is linear and will only get faster | History includes two winters (disciplinary common knowledge); researchers' timeline estimates are highly divided | (Grace et al., 2025) |
+| LLMs speak fluently, so they can reason and plan | Formal linguistic competence is not functional linguistic competence; autonomous planning is unreliable | (Mahowald et al., 2024; Kambhampati et al., 2024) |
+| Emergent abilities show quantitative change becoming qualitative change | Most emergence cases come from nonlinear or discontinuous metrics | (Wei et al., 2022b; Schaeffer et al., 2023) |
+| The bitter lesson says domain knowledge and structure design are useless | It is a methodological essay; general learning still needs inductive bias and verifiable objectives | (Sutton, 2019; Lake et al., 2017) |
+| Embodied intelligence is just the slogan “give AI a body” | Its core claim is that intelligence emerges from real-time coupling of perception and action, without needing an explicit world model first; but purely reactive systems are not enough | (Brooks, 1991) |
+| Foundation models are just “bigger pretrained models” | It is a paradigm: systems are adapted from them; homogenization brings single-point failure | (Bommasani et al., 2021) |
+| Experts already agree on the future of AI | Surveys show highly divided expectations and very high uncertainty | (Grace et al., 2025) |
 
-## 争议与前沿
+## Disputes and frontier
 
-- **智能需要多强的内在结构**（主流但有争议）：Sutton (2019) 认为通用方法加算力长期胜出；Lake et al. (2017)
-  认为没有因果模型、直觉物理与直觉心理学的系统学不到类人的泛化；Brooks (1991) 更激进地主张不要内部模型。
-  三方的共同点是承认静态数据集上的模式识别有缺口，分歧在补法。各方都给，不替用户选。
-- **大模型能不能推理与规划**（前沿，两派）：一派以 Wei et al. (2022a) 为据，加入中间推理步骤能显著提升大模型
-  在算术、常识与符号推理上的表现（作者自己也提醒，写出的推理文本不保证忠实于模型内部的计算）；另一派以
-  Kambhampati et al. (2024) 为据，纯自回归模型既不能自主生成可靠规划，也不能可靠地自我验证。Mahowald et al.
-  (2024) 的区分提供了调和：形式语言能力强，功能语言能力弱。
-- **涌现是不是假象**（前沿，初步）：Wei et al. (2022b) 汇总的涌现案例多基于非线性或不连续指标；Schaeffer et al.
-  (2023) 换用连续指标后提升趋于平滑。后者不否认"到某个规模之前不可用、之后跨过可用门槛"的工程相变。
-- **AGI 时间表**（前沿，证据只有问卷）：Grace et al. (2025) 显示研究者群体的估计高度分散，且是主观概率；
-  只说"分歧大"，不说"专家预计 X 年"。
+- **How much internal structure intelligence needs** (mainstream but contested): Sutton (2019) argues general methods plus compute win in the long run; Lake et al. (2017) argue systems without causal models, intuitive physics, and intuitive psychology cannot learn human-like generalization; Brooks (1991) more radically argues against internal models. All three agree that pattern recognition on static datasets has gaps; they differ on how to fill them. Give each side; do not choose for the user.
+- **Can LLMs reason and plan** (frontier, two camps): one camp, citing Wei et al. (2022a), holds that adding intermediate reasoning steps markedly improves LLM performance on arithmetic, common sense, and symbolic reasoning (the authors themselves caution that the written reasoning text is not guaranteed to be faithful to the model's internal computation); the other, citing Kambhampati et al. (2024), holds that pure autoregressive models can neither autonomously generate reliable plans nor reliably self-verify. The distinction of Mahowald et al. (2024) offers a reconciliation: formal linguistic competence is strong, functional linguistic competence weak.
+- **Is emergence an artifact** (frontier, preliminary): the emergence cases compiled by Wei et al. (2022b) mostly rest on nonlinear or discontinuous metrics; with continuous metrics, Schaeffer et al. (2023) find the gains become smooth. The latter does not deny an engineering phase transition—“unusable until some scale, then crosses a usability threshold.”
+- **AGI timelines** (frontier, survey evidence only): Grace et al. (2025) show estimates among researchers are highly dispersed and are subjective probabilities; say only “views are divided,” not “experts expect X years.”
 
-## 引用边界
+## Citation boundaries
 
-- Turing (1950)：行为等价不能证明内部理解、意识或接地；通过文本对话测试不等于具备通用智能或具身能力。
-- Searle (1980)：论证针对纯符号程序能否产生意向性与意识，不能用来否认 AI 在工程上达到或超越人类任务表现。
-- Newell & Simon (1976)：假说而非定理；在感知、运动控制与模糊模式识别上受到挑战。
-- Minsky & Papert (1969)：不可能性证明只针对单层（及受限局部）感知机，不适用于多层网络。
-- Samuel (1959)：依赖人工特征与棋类的封闭规则，不能外推到开放感知任务。
-- McCulloch & Pitts (1943)：极度简化的形式模型，只作思想史源头引用。
-- Moravec (1988)：经验洞察而非定律；部分感知子任务的难度正在变化。
-- Brooks (1991)：纯反应式架构缺乏长期规划与抽象推理，不足以单独支撑复杂认知与语言。
-- Lake et al. (2017)：路线图与目标文章，不是"纯深度学习无法实用"的证明。
-- Sutton (2019)：方法学史观随笔，无定量证据；不要用它否定数据质量、问题形式化与安全约束的价值。
-- Silver et al. (2017)：围棋具备完美信息与高速模拟器，纯自博弈路线不能直接照搬到开放任务。
-- Silver et al. (2021)：是假说；真实世界常没有清晰、可廉价试错的标量奖励。
-- Bommasani et al. (2021)：其中关于涌现的早期表述已被 Schaeffer et al. (2023) 修正；按 arXiv 版注册，年份写 2021。
-- Wei et al. (2022b)：带后缀，是"涌现能力"那篇；同年提出思维链的是 Wei et al. (2022a)，不要混用。
-- Mahowald et al. (2024)：针对当前纯自回归文本模型；带工具与多模态接地的复合系统可能缩小差距。
-- Kambhampati et al. (2024)：针对自主模式与纯提示自检；结论依赖外部验证器的正确性。
-- Grace et al. (2025)：主观概率估计，易受当下热潮与样本构成影响，不是 AGI 时间表的证据。
-- Russell & Norvig (2020)：对 2020 年之后的大模型、对齐工程与多模态架构覆盖有限。
-- 本表没有直接覆盖两次 AI 寒冬、达特茅斯会议等史实的文献；相关叙述按学科通识给出，引用前先核实。
+- Turing (1950): behavioral equivalence cannot prove internal understanding, consciousness, or grounding; passing a text-dialogue test does not mean general intelligence or embodied capability.
+- Searle (1980): the argument targets whether purely symbolic programs can produce intentionality and consciousness; it cannot be used to deny AI's engineering performance at or beyond human level on tasks.
+- Newell & Simon (1976): a hypothesis, not a theorem; challenged on perception, motor control, and fuzzy pattern recognition.
+- Minsky & Papert (1969): the impossibility proof covers only single-layer (and restricted local) perceptrons, not multilayer networks.
+- Samuel (1959): relies on hand-crafted features and the closed rules of checkers; cannot be extrapolated to open perceptual tasks.
+- McCulloch & Pitts (1943): a highly simplified formal model, cited only as a source in the history of ideas.
+- Moravec (1988): an empirical insight, not a law; the difficulty of some perceptual subtasks is changing.
+- Brooks (1991): purely reactive architectures lack long-term planning and abstract reasoning, and are insufficient alone to support complex cognition and language.
+- Lake et al. (2017): a roadmap and position paper, not a proof that “pure deep learning cannot be practical.”
+- Sutton (2019): a methodological history essay with no quantitative evidence; do not use it to deny the value of data quality, problem formalization, and safety constraints.
+- Silver et al. (2017): Go has perfect information and a fast simulator; the pure self-play route cannot be transplanted directly to open tasks.
+- Silver et al. (2021): a hypothesis; the real world often has no clear scalar reward that can be cheaply tried.
+- Bommasani et al. (2021): its early statements about emergence were later revised by Schaeffer et al. (2023); registered by the arXiv version, year written 2021.
+- Wei et al. (2022b): with suffix, this is the “emergent abilities” paper; the chain-of-thought paper of the same year is Wei et al. (2022a); do not mix them.
+- Mahowald et al. (2024): concerns current pure autoregressive text models; composite systems with tools and multimodal grounding may narrow the gap.
+- Kambhampati et al. (2024): concerns autonomous mode and pure-prompt self-checking; conclusions depend on the correctness of the external verifier.
+- Grace et al. (2025): subjective probability estimates, susceptible to current hype and sample composition; not evidence about AGI timelines.
+- Russell & Norvig (2020): limited coverage of post-2020 LLMs, alignment engineering, and multimodal architectures.
+- This table has no literature directly covering the two AI winters, the Dartmouth workshop, and similar historical facts; related narratives follow disciplinary common knowledge and should be verified before citation.

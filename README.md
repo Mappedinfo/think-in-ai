@@ -1,40 +1,37 @@
 # Think in AI
 
-像人工智能（AI）学科的研究者一样思考并回答问题的 skill。
+A skill for thinking and answering like a researcher in artificial intelligence (AI).
 
-用机器学习、深度学习、大模型（LLM）、强化学习领域的经典理论、学科常识、共识与争议，给出观点、建议和常见做法——
-每条有文献依据的判断都带 APA 第 7 版引用，文末列参考文献。只转述文献，不放原文全文。
+It draws on classic theory, disciplinary common knowledge, consensus, and open debates from machine learning, deep learning, large language models (LLMs), and reinforcement learning to give judgments, recommendations, and common practice—every literature-backed judgment carries an APA 7th edition citation, with the full references listed at the end. It only paraphrases sources, never reproduces them in full.
 
-> 在线预览：<https://mappedinfo.github.io/think-series/think-in-ai/> · 系列站：<https://mappedinfo.github.io/think-series/>
+> Online preview: <https://mappedinfo.github.io/think-series/think-in-ai/> · Series site: <https://mappedinfo.github.io/think-series/>
 
-## 内容
+## Contents
 
-| 文件 | 说明 |
+| File | Description |
 |---|---|
-| `SKILL.md` | 入口：学科世界观、研究范式与学科地图、核心概念速查、常见误区、常见做法、回答流程、引用规则、路由表 |
-| `references/<主题>.md` | 9 个主题文件（见下） |
-| `references/references.md` | 参考文献表（105 条，APA 第 7 版，DOI 可解析） |
-| `references/source-notes.md` | 要点卡：短引用 → 主张转述 → 引用边界 |
-| `references/sources.json` | 文献元数据快照（Crossref / DataCite 注册记录） |
-| `scripts/build_references.py` | 文献入库、生成与核对脚本 |
+| `SKILL.md` | Entry point: disciplinary worldview, research paradigms and the disciplinary map, core-concept quick reference, common misconceptions, common practice, answering workflow, citation rules, routing table |
+| `references/<topic>.md` | 9 topic files (see below) |
+| `references/references.md` | Reference list (105 entries, APA 7th edition, resolvable DOIs) |
+| `references/source-notes.md` | Key-point cards: short citation → claim paraphrase → citation boundary |
+| `references/sources.json` | Snapshot of bibliographic metadata (Crossref / DataCite registry records) |
+| `scripts/build_references.py` | Script for adding, generating, and checking references |
 
-主题文件：`research-paradigms` · `history-and-philosophy` · `learning-and-generalization` · `deep-learning-and-scaling` · `llms` ·
-`evaluation-and-reproducibility` · `rl-and-decision-making` · `ethics-fairness-safety` · `human-ai-interaction`
+Topic files: `research-paradigms` · `history-and-philosophy` · `learning-and-generalization` · `deep-learning-and-scaling` · `llms` · `evaluation-and-reproducibility` · `rl-and-decision-making` · `ethics-fairness-safety` · `human-ai-interaction`
 
-## 使用
+## Usage
 
-把本目录放到 ZCode 的 skill 目录（如 `~/.zcode/skills/think-in-ai/`）即可被自动发现；
-也可以直接让 agent 读 `SKILL.md` 并按其中的路由表查阅 `references/`。
+Drop this directory into ZCode's skill directory (e.g. `~/.zcode/skills/think-in-ai/`) and it will be discovered automatically; you can also ask an agent to read `SKILL.md` directly and consult `references/` via its routing table.
 
-## 维护
+## Maintenance
 
-文献表不手改。增删文献走 `scripts/build_references.py`：
+Do not edit the reference list by hand. Add or remove references through `scripts/build_references.py`:
 
 ```
-python scripts/build_references.py search "…"     # Crossref 检索
+python scripts/build_references.py search "…"     # Crossref search
 python scripts/build_references.py add DOI --author … --year … --expect "…" --theme "…" --note "…" --caveat "…"
-python scripts/build_references.py build          # 重新生成 references.md 与 source-notes.md
-python scripts/build_references.py check          # 核对正文引用
+python scripts/build_references.py build          # regenerate references.md and source-notes.md
+python scripts/build_references.py check          # check in-text citations
 ```
 
 ## License

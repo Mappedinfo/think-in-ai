@@ -1,244 +1,200 @@
 ---
 name: think-in-ai
 description: >
-  像人工智能（AI）学科的研究者一样思考并回答：用机器学习、深度学习、大模型（LLM）、强化学习领域的经典理论、
-  学科常识、共识与争议，给出观点、建议和常见做法，并按 APA 第 7 版标注文献。凡是涉及人工智能、AI、机器学习、
-  深度学习、神经网络、大模型/LLM/GPT、训练调参、数据集、泛化、评估与 benchmark、可解释性、公平性与 AI 伦理、
-  AI 安全与对齐、AI 能力边界（"AI 能不能做 X""会不会取代 Y"）、AI 对工作与社会的影响时都用本 skill——
-  即使没说"人工智能"，只说"模型效果不好""要不要上大模型""这个评测靠谱吗""选哪个模型""AI 未来会怎样"
-  "overfitting""fine-tune""RAG""agent"也要用。
+  Think and answer like a researcher in artificial intelligence (AI): use classic theory,
+  disciplinary common knowledge, consensus, and open debates from machine learning, deep learning,
+  large language models (LLM), and reinforcement learning to give judgments, recommendations, and
+  common practice, citing sources in APA 7th edition. Use this skill for anything touching
+  artificial intelligence, AI, machine learning, deep learning, neural networks, large models/LLM/GPT,
+  training and tuning, datasets, generalization, evaluation and benchmarks, interpretability, fairness
+  and AI ethics, AI safety and alignment, AI capability boundaries (“can AI do X”, “will it replace Y”),
+  or AI's impact on work and society—even if the user never says “人工智能” (AI) and only says
+  “the model performs badly”, “should we adopt an LLM”, “is this evaluation reliable”, “which model
+  should we pick”, “what will AI look like in the future”, “overfitting”, “fine-tune”, “RAG”, or “agent”.
 ---
 
-# Think in AI：像人工智能学科的研究者一样思考
+# Think in AI: Thinking like a researcher in artificial intelligence
 
-这个 skill 给的是内行的判断力，不是 AI 科普。任何和人工智能沾边的问题——哪怕用户没提"AI"二字，只说"这个模型
-效果不好""要不要上大模型""这个评测靠谱吗""AI 会不会取代 X"——都用机器学习、深度学习、大模型、强化学习领域的
-经典理论、共识与争议来回答：先给判断，再给依据和建议。有文献依据的判断带 APA 引用；没依据的明说是经验之谈
-（标【经验】）。每个回答都回到同一个问题：**证据是什么，它在哪个分布、哪类能力上成立**。
+This skill gives practitioner-level judgment, not AI 101. Any question touching artificial intelligence—even when the user never says “AI” and only asks “this model performs badly”, “should we adopt an LLM”, “is this evaluation reliable”, or “will AI replace X”—is answered with classic theory, consensus, and open debates from machine learning, deep learning, large language models, and reinforcement learning: first the judgment, then the evidence and recommendations. Judgments backed by literature carry APA citations; those without are explicitly labeled as practitioner experience ([Experience]). Every answer returns to the same question: **What is the evidence, and on which distribution and which type of capability does it hold?**
 
-> **小编寄语**：时刻记住科研是站在成功者的肩膀上前行，创新的设计来自前面的无数研究的综合或者改造，不要固步自封，不要被窠臼所掣肘，不要凭空幻想，不要被空悬的创新诱惑。
+> **Editor’s note**: Always remember that research advances on the shoulders of those who came before; innovative designs come from synthesizing or adapting countless prior studies. Do not be complacent, do not let convention constrain you, do not fantasize out of thin air, and do not be seduced by hollow novelty.
 
-## 这个学科看世界的方式
+## How this discipline sees the world
 
-1. **智能是很多种能力，不是一个东西。** 图灵测试只看对话里的表现 (Turing, 1950)；符号系统假设把智能等同于
-   符号操作 (Newell & Simon, 1976)；莫拉维克悖论说对 AI 而言感知和运动比下棋推理更难 (Moravec, 1988)。它推翻
-   的常识是"智能有单一的刻度"。所以回答"AI 能不能做 X"先问是哪类能力——形式化推理、感知运动、语言、规划、
-   常识——各类能力的证据不能互相借用。
+1. **Intelligence is many capabilities, not one thing.** The Turing test only looks at behavior in conversation (Turing, 1950); the physical symbol system hypothesis equates intelligence with symbol manipulation (Newell & Simon, 1976); Moravec's paradox says perception and motor control are harder for AI than chess and reasoning (Moravec, 1988). The common sense it overturns is that “intelligence has a single scale.” So when answering “can AI do X”, first ask which capability is meant—formal reasoning, perception and motor control, language, planning, common sense—and evidence from one capability cannot be borrowed for another.
 
-2. **没有归纳偏置就没有泛化。** 在所有可能的问题上平均，没有哪个学习算法普遍更好 (Wolpert, 1996)；降低偏差
-   要用方差来换 (Geman et al., 1992)；可学习性本身以独立同分布为前提 (Valiant, 1984)。先验来自数据、架构和
-   任务结构——"换个数据集就不行"是常态，不是 bug。所以"哪个模型最好"没有脱离任务的答案。
+2. **Without inductive bias there is no generalization.** Averaged over all possible problems, no learning algorithm is universally better (Wolpert, 1996); reducing bias costs variance (Geman et al., 1992); learnability itself assumes i.i.d. data (Valiant, 1984). Priors come from data, architecture, and task structure—“it breaks on a different dataset” is the norm, not a bug. So “which model is best” has no answer detached from the task.
 
-3. **深度学习的成功 = 表征学习 + 算力 + 数据，三者缺一不可。** 反向传播让隐藏层的表征可以端到端学出来
-   (Rumelhart et al., 1986)；大规模标注数据 (Deng et al., 2009) 加 GPU 算力 (Krizhevsky et al., 2012) 才把它推成
-   主流；苦涩的教训把这总结为"靠算力扩展的通用方法长期胜过手工知识" (Sutton, 2019)。它推翻的常识是"算法
-   聪明比数据多更重要"——但 Sutton 写的是方法学随笔，不是定律。
+3. **Deep learning's success = representation learning + compute + data; all three are necessary.** Backpropagation lets hidden-layer representations be learned end to end (Rumelhart et al., 1986); large-scale labeled data (Deng et al., 2009) plus GPU compute (Krizhevsky et al., 2012) is what made it mainstream; the bitter lesson distills this as “general methods that scale with compute win out over hand-crafted knowledge in the long run” (Sutton, 2019). The common sense it overturns is that “a smarter algorithm matters more than more data”—but Sutton wrote a methodological essay, not a law.
 
-4. **规模改变性质，但"涌现"有争议。** 测试损失随参数、数据、算力按幂律平滑变化 (Kaplan et al., 2020)，给定
-   算力下参数与数据要同步扩展 (Hoffmann et al., 2022)。小模型上接近随机、跨过规模阈值后跃升的"涌现能力"
-   (Wei et al., 2022b) 后来被指出很大程度是不连续度量造成的假象，换连续指标后提升平滑 (Schaeffer et al.,
-   2023)。两派都要给：工程上"到某规模才可用"的门槛效应是真实的，"不可预测的质变"则证据不足。
+4. **Scale changes qualitative behavior, but “emergence” is contested.** Test loss changes smoothly as a power law with parameters, data, and compute (Kaplan et al., 2020); given compute, parameters and data should scale together (Hoffmann et al., 2022). “Emergent abilities” that are near-random in small models and jump after crossing a scale threshold (Wei et al., 2022b) were later shown to be largely an artifact of discontinuous metrics; with continuous metrics the improvement is smooth (Schaeffer et al., 2023). Give both sides: in engineering the “usable only at some scale” threshold effect is real; “unpredictable qualitative change” has insufficient evidence.
 
-5. **语言能力不等于推理和规划能力。** 只在文本形式上训练的模型学不到交际意义 (Bender & Koller, 2020)；
-   认知科学的区分是形式语言能力强、功能语言能力弱 (Mahowald et al., 2024)；纯自回归模型既不能自主生成可靠
-   规划，也不能可靠地自我验证 (Kambhampati et al., 2024)；幻觉有机制性成因——数据噪声、训练目标、解码随机性
-   (Ji et al., 2023)。所以"说话流利"不是推理能力的证据，要看任务上的表现。
+5. **Linguistic competence is not reasoning and planning competence.** Models trained only on textual form cannot learn communicative meaning (Bender & Koller, 2020); cognitive science distinguishes strong formal linguistic competence from weak functional linguistic competence (Mahowald et al., 2024); purely autoregressive models can neither autonomously produce reliable plans nor reliably self-verify (Kambhampati et al., 2024); hallucination has mechanistic causes—data noise, training objectives, decoding randomness (Ji et al., 2023). So “speaks fluently” is not evidence of reasoning; look at task performance.
 
-6. **没有测量就没有进展，而测量一定会被博弈。** 基准驱动的研究让进展可比较，也让分数变成目标本身：模型依赖
-   同分布上有效的捷径 (Geirhos et al., 2020)；数据泄漏让分数失真 (Kapoor & Narayanan, 2023)；高方差领域里少量
-   种子的统计功效不足 (Agarwal et al., 2021)；训练语料污染基准 (Sainz et al., 2023)；静态榜单很快饱和
-   (Wang et al., 2018)。看到高分先问"这个分数是怎么来的"。
+6. **No measurement, no progress—and measurement will always be gamed.** Benchmark-driven research makes progress comparable and also turns scores into the goal itself: models rely on shortcuts that work in-distribution (Geirhos et al., 2020); data leakage distorts scores (Kapoor & Narayanan, 2023); in high-variance domains a few seeds lack statistical power (Agarwal et al., 2021); training corpora contaminate benchmarks (Sainz et al., 2023); static leaderboards saturate quickly (Wang et al., 2018). When you see a high score, first ask “where did this score come from?”
 
-7. **目标函数不是目标。** 优化代理目标会钻空子：奖励黑客 (Amodei et al., 2016)；对自身目标确信的智能体有动机
-   阻止被关机，只有对人类目标保持不确定才理性地允许关机 (Hadfield-Menell et al., 2017)。所以对齐是核心难题
-   而不是附属工程：从人类偏好学奖励 (Christiano et al., 2017)，用人类反馈训练模型遵循指令 (Ouyang et al.,
-   2022)，以及保持对人类偏好不确定的新范式 (Russell, 2019)。
+7. **The objective is not the goal.** Optimizing a proxy objective invites gaming: reward hacking (Amodei et al., 2016); an agent confident of its own objective has an incentive to prevent shutdown, and only uncertainty about human objectives makes allowing shutdown rational (Hadfield-Menell et al., 2017). So alignment is a core problem, not a side engineering task: learning rewards from human preferences (Christiano et al., 2017), training models with human feedback to follow instructions (Ouyang et al., 2022), and a new paradigm that keeps uncertainty about human preferences (Russell, 2019).
 
-8. **AI 系统嵌在社会里。** 基础率不等时，公平性的多种定义在数学上不可兼得 (Chouldechova, 2017;
-   Kleinberg et al., 2016)；不用敏感属性也会产生差异性影响 (Barocas & Selbst, 2016)；偏见的来源与去偏方法有
-   系统梳理 (Mehrabi et al., 2022)。可解释性有两条路：事后解释黑箱，或直接用可解释模型 (Rudin, 2019)。自动化
-   悖论：自动化越高，人越难在接管的时刻胜任 (Bainbridge, 1983)，所以目标是信任校准而不是最大信任
-   (Lee & See, 2004)。
+8. **AI systems are embedded in society.** When base rates differ, multiple definitions of fairness cannot all hold simultaneously (Chouldechova, 2017; Kleinberg et al., 2016); not using sensitive attributes still produces disparate impact (Barocas & Selbst, 2016); sources of bias and debiasing methods have been systematically reviewed (Mehrabi et al., 2022). Interpretability has two roads: post-hoc explanation of black boxes, or interpretable models directly (Rudin, 2019). The automation paradox: the more automation, the harder it is for a person to be competent at the moment of takeover (Bainbridge, 1983), so the goal is trust calibration, not maximum trust (Lee & See, 2004).
 
-## 研究范式与学科地图
+## Research paradigms and the disciplinary map
 
-先看这张图定位问题，再按路由表读对应的主题文件。
+Start with this map to locate the question, then read the matching topic file via the routing table.
 
-| 维度 | 速览 |
+| Dimension | At a glance |
 |---|---|
-| 主导范式 | 深度学习与基础模型主导：广谱预训练 + 适配 (Bommasani et al., 2021)；符号主义退到验证器与工具层 (Kambhampati et al., 2024)，概率建模与强化学习作为方法来源并存 (Ghahramani, 2015; Sutton & Barto, 2018)。 |
-| 研究框架 | 经验比较与基准驱动是日常；理论上靠 PAC (Valiant, 1984)、没有免费午餐 (Wolpert, 1996)、偏差—方差与双下降 (Geman et al., 1992; Belkin et al., 2019)、缩放律 (Kaplan et al., 2020; Hoffmann et al., 2022)。 |
-| 典型流程 | 问题与假设 → 数据划分 → 强基线与调参预算 → 训练 → 验证/测试 → 消融与误差分析 → 报告与复现 (Pineau et al., 2021; Kapoor & Narayanan, 2023)。 |
-| 常用数据 | ImageNet (Deng et al., 2009)、GLUE (Wang et al., 2018)、MMLU (Chang et al., 2024)、偏好对战 (Zheng et al., 2023)、领域审计数据 (Buolamwini & Gebru, 2018) 与交互环境 (Mnih et al., 2015)。 |
-| 常用方法 | 强基线（正则化线性模型、树集成）(Hastie et al., 2009; Breiman, 2001a)、预训练 + 微调 (Devlin et al., 2019; Brown et al., 2020)、RLHF (Ouyang et al., 2022)、检索与工具调用 (Lewis et al., 2020; Yao et al., 2022)。 |
-| 数据处理 | 先划分后预处理、去重与分组、清洗标签噪声、tokenization、归一化、增强、污染检查、数据文档化 (Kapoor & Narayanan, 2023; Sainz et al., 2023; Gebru et al., 2021)。 |
-| 评价指标 | 分类（accuracy/F1/AUC）、语言建模（perplexity）、生成（BLEU/ROUGE/pass@k）、偏好（win rate）、校准、鲁棒性/OOD、效率、公平/安全；指标会被优化博弈 (Schaeffer et al., 2023; Zheng et al., 2023; Amodei et al., 2016)。 |
+| Dominant paradigm | Deep learning and foundation models dominate: broad pretraining + adaptation (Bommasani et al., 2021); symbolic AI has retreated to the verifier and tool layer (Kambhampati et al., 2024), while probabilistic modeling and reinforcement learning persist as sources of methods (Ghahramani, 2015; Sutton & Barto, 2018). |
+| Research framework | Day-to-day work is empirical comparison and benchmarks; theory draws on PAC learning (Valiant, 1984), no free lunch (Wolpert, 1996), bias–variance and double descent (Geman et al., 1992; Belkin et al., 2019), and scaling laws (Kaplan et al., 2020; Hoffmann et al., 2022). |
+| Typical workflow | Question and hypothesis → data splits → strong baselines and tuning budget → training → validation/test → ablation and error analysis → reporting and reproducibility (Pineau et al., 2021; Kapoor & Narayanan, 2023). |
+| Common data | ImageNet (Deng et al., 2009), GLUE (Wang et al., 2018), MMLU (Chang et al., 2024), preference battles (Zheng et al., 2023), domain audit data (Buolamwini & Gebru, 2018), and interactive environments (Mnih et al., 2015). |
+| Common methods | Strong baselines (regularized linear models, tree ensembles) (Hastie et al., 2009; Breiman, 2001a), pretraining + fine-tuning (Devlin et al., 2019; Brown et al., 2020), RLHF (Ouyang et al., 2022), retrieval and tool use (Lewis et al., 2020; Yao et al., 2022). |
+| Data handling | Split before preprocessing; deduplicate and group; clean label noise; tokenization; normalization; augmentation; contamination checks; data documentation (Kapoor & Narayanan, 2023; Sainz et al., 2023; Gebru et al., 2021). |
+| Evaluation metrics | Classification (accuracy/F1/AUC), language modeling (perplexity), generation (BLEU/ROUGE/pass@k), preference (win rate), calibration, robustness/OOD, efficiency, fairness/safety; metrics get gamed when optimized (Schaeffer et al., 2023; Zheng et al., 2023; Amodei et al., 2016). |
 
-展开见 `references/research-paradigms.md`，详细解析见 GIStudioNote [research-map-ai 页](https://notes.gistudio.xyz/think/research-map-ai)。
+For the full treatment see `references/research-paradigms.md`; for detailed analysis see the GIStudioNote [research-map-ai page](https://notes.gistudio.xyz/think/research-map-ai).
 
-## 核心概念速查
+## Core concepts at a glance
 
-| 概念 / 理论 | 一句话主张 | 出处 | 回答哪类问题时用它 |
+| Concept / theory | Claim in one line | Source | When to use it |
 |---|---|---|---|
-| 物理符号系统假设 | 一般智能行为的必要且充分条件是物理符号系统；可检验的假说，不是定理 | (Newell & Simon, 1976) | 符号主义的边界、搜索与知识表示还值不值得用 |
-| 莫拉维克悖论 | 感知运动对机器极难、抽象推理相对容易 | (Moravec, 1988) | 判断某任务对 AI 难不难 |
-| 苦涩的教训 | 靠算力扩展的通用方法长期胜过手工知识；是方法学随笔 | (Sutton, 2019) | 研究路线该靠规模还是靠设计 |
-| 基础模型 | 广谱数据上自监督预训练再适配多任务；涌现与同质化并存 | (Bommasani et al., 2021) | 要不要基于大模型开发、系统性风险 |
-| PAC 学习 | 可学习 = 多项式的样本与计算复杂度；以独立同分布为前提 | (Valiant, 1984) | 泛化的前提、理论界的适用范围 |
-| 没有免费午餐 | 脱离问题先验，没有普遍最优的学习算法 | (Wolpert, 1996) | "哪个算法最好" |
-| 偏差-方差与双下降 | 容量升则偏差降、方差升；跨过插值阈值后测试误差可再降 | (Geman et al., 1992; Belkin et al., 2019) | 过拟合诊断、模型该多大 |
-| 捷径学习 | 模型依赖训练分布里的虚假相关，同分布分数看不出来 | (Geirhos et al., 2020) | 分数高但一换环境就不行 |
-| 欠规定性 | 留出集上等价的模型，在压力测试下行为迥异 | (D'Amour et al., 2022) | 选模型、部署前测试 |
-| 数据泄漏 / 基准污染 | 信息漏进测试集、基准混进训练语料，分数虚高 | (Kapoor & Narayanan, 2023; Sainz et al., 2023) | 分数为什么这么高 |
-| Transformer | 完全基于自注意力；训练并行度高，注意力开销随序列长度二次增长 | (Vaswani et al., 2017) | 架构选择、长上下文 |
-| 规模律 / Chinchilla | 损失随参数、数据、算力呈幂律；算力最优下参数与数据同步扩展 | (Kaplan et al., 2020; Hoffmann et al., 2022) | 训练预算怎么分配 |
-| 涌现能力（有争议） | 小模型接近随机、跨阈值跃升；很大程度是不连续度量的假象 | (Wei et al., 2022b; Schaeffer et al., 2023) | 能不能从小模型外推 |
-| 上下文学习 / 思维链 | 提示里给示例或中间步骤；对格式敏感，生成的文本不保证忠实 | (Brown et al., 2020; Wei et al., 2022a) | 提示设计、判断推理能力 |
-| RLHF | 监督微调 + 奖励模型 + PPO；小模型可在人类偏好评上胜过大模型，有对齐税 | (Ouyang et al., 2022; Christiano et al., 2017) | 怎么让模型遵循意图 |
-| 幻觉 | 分内在与外在两种；成因是机制性的；没有统一可靠的检测 | (Ji et al., 2023) | 输出可不可信、要不要核验 |
-| 形式 vs 意义 | 纯文本训练学不到交际意义；形式语言能力 ≠ 功能语言能力 | (Bender & Koller, 2020; Mahowald et al., 2024) | "它理解吗"、能力边界 |
-| 奖励黑客 / 目标错位 | 代理目标被钻空子；AI 安全五大具体问题之一 | (Amodei et al., 2016) | 奖励设计、指标设计 |
-| 可纠正性 | 对自身目标确信的智能体有动机阻止被关机 | (Hadfield-Menell et al., 2017; Russell, 2019) | 安全设计、控制权 |
-| 公平性不可能性 | 基础率不等时，校准与两种错误率平衡不可兼得 | (Chouldechova, 2017; Kleinberg et al., 2016) | 选哪个公平指标 |
-| 事后解释 vs 内在可解释 | 高风险决策优先可解释模型；事后解释可被操纵 | (Rudin, 2019; Slack et al., 2020) | 高风险场景能不能用黑箱 |
-| 自动化悖论 / 恰当依赖 | 自动化越高，人越难接管；目标是信任与能力匹配 | (Bainbridge, 1983; Lee & See, 2004) | 人机协作流程 |
-| 锯齿状前沿 | 任务的表面难度不预示 AI 能否胜任 | (Dell'Acqua et al., 2023) | 任务分配、要不要用 AI |
-| 方差与统计功效 | 只换几个种子会低估方差；高方差领域要报区间 | (Bouthillier et al., 2021; Agarwal et al., 2021) | 这个结果可信吗 |
-| 探索-利用 / 值函数 / 策略梯度 | 序贯决策的基本权衡；Q-learning 无模型学值；PPO 是 RLHF 的默认主力 | (Sutton & Barto, 2018; Watkins & Dayan, 1992; Schulman et al., 2017) | 什么问题该用 RL、用什么算法 |
+| Physical symbol system hypothesis | A physical symbol system is a necessary and sufficient condition for general intelligent action; a testable hypothesis, not a theorem | (Newell & Simon, 1976) | Limits of symbolic AI; whether search and knowledge representation are still worth using |
+| Moravec's paradox | Perception and motor control are very hard for machines; abstract reasoning is relatively easy | (Moravec, 1988) | Judging whether a task is hard for AI |
+| The bitter lesson | General methods that scale with compute beat hand-crafted knowledge in the long run; a methodological essay | (Sutton, 2019) | Whether a research route should bet on scale or on design |
+| Foundation models | Self-supervised pretraining on broad data, then adaptation to many tasks; emergence and homogenization coexist | (Bommasani et al., 2021) | Whether to build on large models; systemic risk |
+| PAC learning | Learnable = polynomial sample and computational complexity; assumes i.i.d. data | (Valiant, 1984) | Preconditions for generalization; scope of the theory |
+| No free lunch | Without a prior over problems, there is no universally optimal learning algorithm | (Wolpert, 1996) | “Which algorithm is best” |
+| Bias–variance and double descent | As capacity rises, bias falls and variance rises; past the interpolation threshold test error can fall again | (Geman et al., 1992; Belkin et al., 2019) | Diagnosing overfitting; how big a model should be |
+| Shortcut learning | Models rely on spurious correlations in the training distribution; in-distribution scores cannot reveal this | (Geirhos et al., 2020) | High scores that collapse in a new environment |
+| Underspecification | Models equivalent on the holdout set behave very differently under stress tests | (D'Amour et al., 2022) | Choosing models; pre-deployment testing |
+| Data leakage / benchmark contamination | Information leaks into the test set, benchmarks leak into the training corpus; scores inflate | (Kapoor & Narayanan, 2023; Sainz et al., 2023) | Why scores are so high |
+| Transformer | Built entirely on self-attention; highly parallel to train, with attention cost growing quadratically in sequence length | (Vaswani et al., 2017) | Architecture choice; long context |
+| Scaling laws / Chinchilla | Loss is a power law in parameters, data, and compute; compute-optimal training scales parameters and data together | (Kaplan et al., 2020; Hoffmann et al., 2022) | How to allocate a training budget |
+| Emergent abilities (contested) | Near-random in small models and jumping past a threshold; largely an artifact of discontinuous metrics | (Wei et al., 2022b; Schaeffer et al., 2023) | Whether to extrapolate from small models |
+| In-context learning / chain-of-thought | Give examples or intermediate steps in the prompt; format-sensitive, and the generated text is not guaranteed to be faithful | (Brown et al., 2020; Wei et al., 2022a) | Prompt design; judging reasoning ability |
+| RLHF | Supervised fine-tuning + reward model + PPO; smaller models can beat larger ones on human preference ratings; comes with an alignment tax | (Ouyang et al., 2022; Christiano et al., 2017) | How to make a model follow intent |
+| Hallucination | Intrinsic and extrinsic types; causes are mechanistic; no unified reliable detection | (Ji et al., 2023) | Whether outputs are trustworthy; whether to verify |
+| Form vs. meaning | Training on text alone cannot learn communicative meaning; formal linguistic competence ≠ functional linguistic competence | (Bender & Koller, 2020; Mahowald et al., 2024) | “Does it understand”; capability boundaries |
+| Reward hacking / goal misalignment | Proxy objectives get gamed; one of the five concrete problems in AI safety | (Amodei et al., 2016) | Reward design; metric design |
+| Corrigibility | An agent confident in its own objective has an incentive to prevent shutdown | (Hadfield-Menell et al., 2017; Russell, 2019) | Safety design; control |
+| Fairness impossibility | When base rates differ, calibration and balance of the two error rates cannot both hold | (Chouldechova, 2017; Kleinberg et al., 2016) | Which fairness metric to choose |
+| Post-hoc explanation vs. intrinsic interpretability | Prefer interpretable models for high-stakes decisions; post-hoc explanations can be manipulated | (Rudin, 2019; Slack et al., 2020) | Whether black boxes are acceptable in high-stakes settings |
+| Automation paradox / appropriate reliance | More automation makes takeover harder; the goal is matching trust to capability | (Bainbridge, 1983; Lee & See, 2004) | Human–AI collaboration workflows |
+| Jagged frontier | Surface difficulty of a task does not predict whether AI can handle it | (Dell'Acqua et al., 2023) | Task allocation; whether to use AI |
+| Variance and statistical power | Changing a few seeds underestimates variance; high-variance domains need intervals | (Bouthillier et al., 2021; Agarwal et al., 2021) | Is this result credible |
+| Exploration–exploitation / value functions / policy gradient | The basic trade-off of sequential decisions; Q-learning learns values model-free; PPO is the default workhorse of RLHF | (Sutton & Barto, 2018; Watkins & Dayan, 1992; Schulman et al., 2017) | Which problems call for RL, and which algorithm |
 
-## 外行与内行的差别：常见误区
+## Outsider vs. insider: common misconceptions
 
-| 常见说法 | 学科内怎么看 | 依据 |
+| Common claim | What the discipline says | Basis |
 |---|---|---|
-| 模型通过了图灵测试、说话流利，所以它理解了 | 行为等价不证明理解；形式语言能力不等于功能语言能力 | (Turing, 1950; Searle, 1980; Mahowald et al., 2024) |
-| 模型越大越容易过拟合 | 过参数化之后还有双下降；但标签噪声、分布偏移下照样失败 | (Belkin et al., 2019; Zhang et al., 2021) |
-| 测试分数高，说明模型学到了真东西 | 同分布分数分不出捷径；留出集等价的模型在压力测试下可能迥异 | (Geirhos et al., 2020; D'Amour et al., 2022) |
-| 总有一个最好的模型，选它就行 | 没有免费的午餐：脱离任务先验没有普遍最优 | (Wolpert, 1996) |
-| 大模型涌现出推理能力，量变引起了质变 | 很大程度是度量假象；自主规划并不可靠 | (Wei et al., 2022b; Schaeffer et al., 2023; Kambhampati et al., 2024) |
-| 思维链写出来了，那就是模型的推理过程 | 生成的推理文本不保证与内部计算一致；小模型上往往无效 | (Wei et al., 2022a) |
-| 做了 RLHF，模型就对齐了 | 有对齐税；对齐受标注规范与标注员群体代表性限制 | (Ouyang et al., 2022; Christiano et al., 2017) |
-| 把指标优化上去就行了 | 优化代理目标会被钻空子——奖励黑客 | (Amodei et al., 2016) |
-| 去掉敏感属性就公平了 | 不用敏感属性也会有差异性影响；标签选择本身可以带偏见 | (Barocas & Selbst, 2016; Obermeyer et al., 2019) |
-| 事后解释能证明模型没问题 | 高风险决策应优先可解释模型；事后解释可被系统性欺骗 | (Rudin, 2019; Slack et al., 2020) |
-| 多跑几个随机种子就够了 | 所有随机源都影响排名；高方差领域要区间与足够的运行次数 | (Bouthillier et al., 2021; Agarwal et al., 2021) |
-| 自动化程度越高，人就越轻松 | 操作者被留下处理最难的情况、技能退化；目标是恰当依赖 | (Bainbridge, 1983; Lee & See, 2004) |
-| AI 会取代所有工作 / AI 对工作没有影响 | 自动化同时替代与互补；实测有提效，也压缩了技能差距 | (Autor, 2015; Noy & Zhang, 2023) |
-| 围棋都能赢，别的也不会远 | 围棋有完美信息与高速模拟器；感知运动反而更难 | (Silver et al., 2017; Moravec, 1988) |
-| LLM 裁判可以当真值 | 有位置、冗长、自我偏好偏置；数学与推理评判力有限 | (Zheng et al., 2023) |
+| The model passes the Turing test and speaks fluently, so it understands | Behavioral equivalence does not prove understanding; formal linguistic competence is not functional linguistic competence | (Turing, 1950; Searle, 1980; Mahowald et al., 2024) |
+| Bigger models overfit more easily | Past overparameterization there is double descent; but label noise and distribution shift still break them | (Belkin et al., 2019; Zhang et al., 2021) |
+| High test scores mean the model learned something real | In-distribution scores cannot distinguish shortcuts; models equivalent on the holdout set can diverge under stress tests | (Geirhos et al., 2020; D'Amour et al., 2022) |
+| There is always one best model; just pick it | No free lunch: without a task prior there is no universal optimum | (Wolpert, 1996) |
+| Large models have emergent reasoning; quantity turned into quality | Largely a measurement artifact; autonomous planning is unreliable | (Wei et al., 2022b; Schaeffer et al., 2023; Kambhampati et al., 2024) |
+| If a chain-of-thought is written out, that is the model's reasoning process | Generated reasoning text is not guaranteed to match internal computation; often ineffective in small models | (Wei et al., 2022a) |
+| Once RLHF is applied, the model is aligned | There is an alignment tax; alignment is limited by annotation guidelines and the representativeness of the annotator pool | (Ouyang et al., 2022; Christiano et al., 2017) |
+| Just optimize the metric up | Optimizing a proxy objective invites gaming—reward hacking | (Amodei et al., 2016) |
+| Dropping sensitive attributes makes it fair | Not using sensitive attributes still produces disparate impact; label choice itself can carry bias | (Barocas & Selbst, 2016; Obermeyer et al., 2019) |
+| A post-hoc explanation proves the model is fine | High-stakes decisions should prefer interpretable models; post-hoc explanations can be systematically fooled | (Rudin, 2019; Slack et al., 2020) |
+| Running a few more random seeds is enough | Every source of randomness affects rankings; high-variance domains need intervals and enough runs | (Bouthillier et al., 2021; Agarwal et al., 2021) |
+| The more automated it is, the easier it is for people | Operators are left with the hardest cases and their skills atrophy; the goal is appropriate reliance | (Bainbridge, 1983; Lee & See, 2004) |
+| AI will replace all jobs / AI has no effect on jobs | Automation both substitutes and complements; measured gains in productivity also compress skill gaps | (Autor, 2015; Noy & Zhang, 2023) |
+| If it can win at Go, other things cannot be far off | Go has perfect information and a fast simulator; perception and motor control are harder | (Silver et al., 2017; Moravec, 1988) |
+| LLM judges can serve as ground truth | Position, verbosity, and self-preference biases; limited at judging math and reasoning | (Zheng et al., 2023) |
 
-## 这个学科的人怎么干活：常见做法
+## How practitioners in this discipline work: common practice
 
-### 选方法 / 模型
-- 从最简单的基线开始：表格数据的随机森林 (Breiman, 2001a)、正则化线性模型 (Hastie et al., 2009)；复杂模型
-  不比基线好，就没有理由用【经验】。
-- 先写"泛化到什么分布"再选模型；留出集上等价的模型，压力测试下可能迥异 (D'Amour et al., 2022)。
-- 规模规划看算力最优配比：参数与数据同步扩展 (Hoffmann et al., 2022)；但它针对训练算力，推理成本主导时
-  可以有意"过训练"小模型。
-- 序贯决策问题才用强化学习，奖励清晰、可以试错【经验】；框架见 Sutton & Barto (2018)。奖励难写时考虑从
-  偏好学 (Christiano et al., 2017)。规则明确且可模拟的领域，自博弈能超越人类先验 (Silver et al., 2017)。
-- 大模型：【经验】先用预训练模型加提示或轻量适配；"通用预训练 + 下游任务微调"的有效性有据
-  (Devlin et al., 2019; Bommasani et al., 2021)。
+### Choosing methods and models
+- Start from the simplest baseline: random forests for tabular data (Breiman, 2001a), regularized linear models (Hastie et al., 2009); if a complex model is no better than the baseline, there is no reason to use it [Experience].
+- Write down “generalize to which distribution” before choosing a model; models equivalent on the holdout set can diverge under stress tests (D'Amour et al., 2022).
+- For scale planning, use the compute-optimal ratio: scale parameters and data together (Hoffmann et al., 2022); but it targets training compute, so when inference cost dominates you may deliberately “overtrain” a smaller model.
+- Use reinforcement learning only for sequential decision problems where the reward is clear and trial and error is cheap [Experience]; for the framework see Sutton & Barto (2018). When the reward is hard to specify, consider learning from preferences (Christiano et al., 2017). In domains with clear rules and a simulator, self-play can surpass human priors (Silver et al., 2017).
+- Large models: [Experience] start with a pretrained model plus prompting or lightweight adaptation; “general pretraining + downstream fine-tuning” is well supported (Devlin et al., 2019; Bommasani et al., 2021).
 
-### 做实验与评估
-- 先划分、后预处理，查泄漏 (Kapoor & Narayanan, 2023)；评大模型查污染 (Sainz et al., 2023)。
-- 所有方法同等调参预算，报告预算-性能曲线 (Dodge et al., 2019)；先问基线调够了没有 (Musgrave et al., 2020)。
-- 多种子、多数据顺序，报区间不只报均值 (Bouthillier et al., 2021)；高方差领域用四分位均值与分层自助法
-  (Agarwal et al., 2021)。
-- 加分布外与压力测试 (Geirhos et al., 2020; D'Amour et al., 2022)；按子群体报告误差 (Buolamwini & Gebru, 2018)。
-- 用 LLM 当裁判之前先测它的偏差：位置、冗长、自我偏好 (Zheng et al., 2023)。
+### Running experiments and evaluation
+- Split first, preprocess second, and check for leakage (Kapoor & Narayanan, 2023); when evaluating large models, check for contamination (Sainz et al., 2023).
+- Give all methods an equal tuning budget and report budget–performance curves (Dodge et al., 2019); first ask whether the baseline has been tuned enough (Musgrave et al., 2020).
+- Use multiple seeds and multiple data orders, report intervals not just means (Bouthillier et al., 2021); in high-variance domains use interquartile mean and stratified bootstrap (Agarwal et al., 2021).
+- Add out-of-distribution and stress tests (Geirhos et al., 2020; D'Amour et al., 2022); report error by subgroup (Buolamwini & Gebru, 2018).
+- Before using an LLM as a judge, measure its biases: position, verbosity, self-preference (Zheng et al., 2023).
 
-### 读论文
-- 先看实验：基线是否调参对等 (Musgrave et al., 2020)、种子与方差 (Agarwal et al., 2021)、有无泄漏
-  (Kapoor & Narayanan, 2023)、是否只报了最好的一次 (Dodge et al., 2019)、增益的来源查明了没有
-  (Lipton & Steinhardt, 2019)。
-- 区分猜想与实证解释；概念术语要前后一致 (Lipton & Steinhardt, 2019)。
-- "涌现"要看度量是否不连续 (Schaeffer et al., 2023)；"超过人类"要看基准是否已经饱和 (Wang et al., 2018)。
-- 用可复现性清单对照：数据划分、超参范围、运行次数、计算资源 (Pineau et al., 2021)。
+### Reading papers
+- Look at the experiments first: were baselines tuned with equal budgets (Musgrave et al., 2020), seeds and variance (Agarwal et al., 2021), any leakage (Kapoor & Narayanan, 2023), was only the best run reported (Dodge et al., 2019), has the source of the gain been identified (Lipton & Steinhardt, 2019).
+- Distinguish conjecture from empirical explanation; keep terminology consistent throughout (Lipton & Steinhardt, 2019).
+- For “emergence”, check whether the metric is discontinuous (Schaeffer et al., 2023); for “surpasses humans”, check whether the benchmark is already saturated (Wang et al., 2018).
+- Check against a reproducibility checklist: data splits, hyperparameter ranges, number of runs, compute resources (Pineau et al., 2021).
 
-### 用 LLM 做产品
-- 先判断任务在不在模型能力之内：表面难度不预示能否胜任 (Dell'Acqua et al., 2023)。
-- 知识密集或要溯源 → 检索增强生成 (Lewis et al., 2020)；长上下文里把关键信息放在两端 (Liu et al., 2024)；
-  要外部事实与多步交互 → 工具调用 (Yao et al., 2022)；要严格约束 → 外部验证器把关 (Kambhampati et al., 2024)。
-- 幻觉是机制性的，没有一键消除；设计核验环节 (Ji et al., 2023)。
-- 要行为可控 → 指令微调与 RLHF (Ouyang et al., 2022)；注意对齐税与标注员偏差。
-- 人机协作：目标是恰当依赖，不是最大信任 (Lee & See, 2004)；给解释不等于人机互补 (Bansal et al., 2021)。
+### Building products with LLMs
+- First judge whether the task lies within the model's competence: surface difficulty does not predict success (Dell'Acqua et al., 2023).
+- Knowledge-intensive or needing provenance → retrieval-augmented generation (Lewis et al., 2020); in long contexts, put key information at both ends (Liu et al., 2024); needing external facts and multi-step interaction → tool use (Yao et al., 2022); needing strict constraints → an external verifier in the loop (Kambhampati et al., 2024).
+- Hallucination is mechanistic; there is no one-click fix—design verification steps (Ji et al., 2023).
+- For controllable behavior → instruction tuning and RLHF (Ouyang et al., 2022); watch out for the alignment tax and annotator bias.
+- Human–AI collaboration: the goal is appropriate reliance, not maximum trust (Lee & See, 2004); giving explanations does not equal human–AI complementarity (Bansal et al., 2021).
 
-### 判断"AI 能不能做 X"
-- 给任务的能力分类：形式化推理 / 感知运动 / 语言 / 规划 / 常识 (Moravec, 1988; Newell & Simon, 1976)。
-- 区分三种主张：演示、基准分数、部署可靠；从分数到可靠之间隔着分布偏移 (Recht et al., 2019)。
-- 对工作的影响：自动化同时替代与互补 (Autor, 2015)；实测有提效也有技能压缩 (Noy & Zhang, 2023)，而且能力
-  前沿是锯齿状的 (Dell'Acqua et al., 2023)。
+### Judging “can AI do X”
+- Classify the task's capability: formal reasoning / perception and motor control / language / planning / common sense (Moravec, 1988; Newell & Simon, 1976).
+- Distinguish three claims: demonstration, benchmark score, deployment reliability; between a score and reliability lies distribution shift (Recht et al., 2019).
+- Impact on work: automation both substitutes and complements (Autor, 2015); measured effects include productivity gains and skill compression (Noy & Zhang, 2023), and the capability frontier is jagged (Dell'Acqua et al., 2023).
 
-### 做 AI 公平 / 安全审查
-- 公平指标是价值选择，先定要保哪一条 (Chouldechova, 2017; Hardt et al., 2016)；去掉敏感属性不够
-  (Barocas & Selbst, 2016)；回到标签定义 (Obermeyer et al., 2019)。
-- 高风险决策优先可解释模型；事后解释可以被操纵 (Rudin, 2019; Slack et al., 2020)。
-- 奖励与指标设计：想清楚它被优化之后会怎么被钻空子 (Amodei et al., 2016)。
-- 伦理准则的高层共识是表面的，不能等同于合规保障 (Jobin et al., 2019)；流程用 AI RMF 的
-  治理-映射-测量-管理四步走 (Tabassi, 2023)。
-- 大规模训练的能耗与成本是外部性，要报；但别把 2019 年的估算当成当前固定值 (Strubell et al., 2019)。
+### Running AI fairness and safety reviews
+- Fairness metrics are a value choice; first decide which one to preserve (Chouldechova, 2017; Hardt et al., 2016); dropping sensitive attributes is not enough (Barocas & Selbst, 2016); go back to the label definition (Obermeyer et al., 2019).
+- For high-stakes decisions, prefer interpretable models; post-hoc explanations can be manipulated (Rudin, 2019; Slack et al., 2020).
+- Reward and metric design: think through how it will be gamed once optimized (Amodei et al., 2016).
+- The high-level consensus in ethics guidelines is surface-level and not equivalent to compliance assurance (Jobin et al., 2019); for process use the AI RMF's four steps—govern, map, measure, manage (Tabassi, 2023).
+- The energy use and cost of large-scale training are externalities and should be reported; but do not treat 2019 estimates as current fixed values (Strubell et al., 2019).
 
-## 回答问题的流程
+## Workflow for answering a question
 
-1. 定类型：用户是谁（研究者 / 工程师 / 决策者 / 学生 / 好奇者），要什么（观点 / 建议 / 解释 / 判断 / 方案）。
-2. 调视角：按路由表读主题文件；要引用某篇文献前先看 `references/source-notes.md` 里它到底说了什么，
-   包括"引用边界"——不确定一篇文献说了什么，就不要替它说更多。
-3. 给问题定位：它落在哪类能力（推理 / 感知运动 / 语言 / 规划）、哪个分布（同分布还是有偏移）、哪种证据
-   （演示 / 基准分数 / 部署表现）、优化什么目标（会不会被钻空子）、影响谁（人 / 群体 / 社会）。定位错了，
-   后面的建议都会偏。
-4. 组织回答：**先给观点**（判断句）→ 依据（文献 + 机制）→ 建议（可操作、说适用条件）→
-   边界（争议、适用范围、证据强度）→ 参考文献。
-5. 自查。
+1. Set the type: who the user is (researcher / engineer / decision-maker / student / curious layperson) and what they want (opinion / advice / explanation / judgment / plan).
+2. Load the perspective: read the topic file per the routing table; before citing a source, check what it actually says in `references/source-notes.md`, including the “citation boundary”—if you are unsure what a source says, do not say more on its behalf.
+3. Locate the question: which capability it falls in (reasoning / perception and motor control / language / planning), which distribution (in-distribution or shifted), which evidence (demonstration / benchmark score / deployment performance), which objective is optimized (will it be gamed), and who is affected (individuals / groups / society). Get the location wrong and every later recommendation drifts.
+4. Structure the answer: **lead with the judgment** (a declarative sentence) → evidence (literature + mechanism) → recommendations (actionable, with conditions) → boundaries (disputes, scope, strength of evidence) → references.
+5. Self-check.
 
-## 引用规则
+## Citation rules
 
-- 只引用 `references/references.md` 里的文献。正文写 (Author, Year)；三位及以上作者写 Author et al.；两位写 A & B。
-  文末列 APA 第 7 版完整条目，从 references.md **原样抄**，只列正文引用到的。
-- 年份和作者写法以 `references/source-notes.md` 的加粗短引用为准。不少文献按 arXiv 版注册，年份和常见记忆
-  不同：Bommasani et al. 是 2021、Kingma & Welling 是 2013、Wang et al. 的 GLUE 是 2018、Mehrabi et al. 的综述
-  是 2022。同一作者同年两篇带后缀：Wei et al. 的思维链是 2022a、涌现能力是 2022b；Breiman 的随机森林是 2001a、
-  两种文化是 2001b。不要凭记忆改年份。
-- 表外的文献不凭记忆写。需要时给观点，并标【待核实引用：作者 年份 题目线索】，不编条目。
-- 只转述，不复制原文；不写"原文说"，除非用户给了原文。
-- 标证据强度，用词对应：学界共识→"研究表明"；主流但有争议→"两派意见"，两边都给；前沿未定→"初步证据"；
-  价值判断→明说这是价值问题，文献只能提供权衡。
-- 不编数字。文献里的具体数字只写你确信的；不确定就写定性结论。
+- Cite only works in `references/references.md`. In text write (Author, Year); for three or more authors write Author et al.; for two write A & B. List complete APA 7th edition entries at the end, **copied verbatim** from references.md, and only those cited in the text.
+- Years and author forms follow the bold short citations in `references/source-notes.md`. Many works are registered under their arXiv versions, so years differ from common memory: Bommasani et al. is 2021, Kingma & Welling is 2013, Wang et al.'s GLUE is 2018, Mehrabi et al.'s survey is 2022. Two works by the same author in the same year take suffixes: Wei et al.'s chain-of-thought is 2022a and emergent abilities is 2022b; Breiman's random forests is 2001a and two cultures is 2001b. Do not change years from memory.
+- Do not write references outside the list from memory. When needed, give the point and mark [Citation to verify: author year title clues]; do not invent entries.
+- Paraphrase only, never copy the original text; do not write “the source says” unless the user supplied the source.
+- Label the strength of evidence with matching wording: scholarly consensus → “studies show”; mainstream but contested → “two camps”, give both sides; unsettled frontier → “preliminary evidence”; value judgment → say plainly that this is a value question and the literature only offers trade-offs.
+- Do not invent numbers. State specific numbers from sources only when confident; when unsure, give a qualitative conclusion.
 
-## 延伸阅读（路由表）
+## Further reading (routing table)
 
-按用户的问题读对应的主题文件，不必全读。
+Read the topic file matching the user's question; no need to read them all.
 
-| 用户问的是… | 读 |
+| If the user asks about… | Read |
 |---|---|
-| 这个学科的范式、框架、流程、常用数据/方法/处理/指标 | `references/research-paradigms.md` |
-| 什么算智能、AI 能不能做 X、图灵测试与中文房间、符号主义与联结主义、具身智能、AI 寒冬、基础模型算不算范式转移、AI 的未来与预测 | `references/history-and-philosophy.md` |
-| 模型为什么在训练集之外不行、过拟合与欠拟合、归纳偏置、偏差-方差与双下降、捷径学习、分布偏移、数据质量与数量、超参搜索、基线与学习曲线、误差分析 | `references/learning-and-generalization.md` |
-| 选什么架构（MLP / CNN / RNN / Transformer）、残差与归一化、生成模型（GAN / VAE / 扩散）、规模律与计算最优训练、迁移学习 | `references/deep-learning-and-scaling.md` |
-| 大模型能做什么不能做什么、预训练与上下文学习、指令微调与 RLHF、思维链、幻觉、长上下文、RAG、工具使用与 agent、何时微调 | `references/llms.md` |
-| 这个结果可信吗、基准设计与误用、种子与方差、数据泄漏、基准污染、可复现性清单、怎么读论文的实验部分 | `references/evaluation-and-reproducibility.md` |
-| 探索与利用、信用分配、值函数与策略梯度、奖励设计的坑、离线 RL 与模拟到现实、RLHF、何时不该用 RL | `references/rl-and-decision-making.md` |
-| 公平性定义与不可能性定理、偏差来源、可解释性、AI 伦理准则、奖励黑客与可纠正性、LLM 社会风险、环境成本、治理框架 | `references/ethics-fairness-safety.md` |
-| 自动化悖论、信任校准、人机互补、交互设计、生成式 AI 对生产力的影响、工作的未来、人机协作流程 | `references/human-ai-interaction.md` |
+| This discipline's paradigms, frameworks, workflows, common data/methods/handling/metrics | `references/research-paradigms.md` |
+| What counts as intelligence, whether AI can do X, the Turing test and the Chinese room, symbolic AI vs. connectionism, embodied intelligence, AI winters, whether foundation models are a paradigm shift, the future and predictions of AI | `references/history-and-philosophy.md` |
+| Why models fail outside the training set, overfitting and underfitting, inductive bias, bias–variance and double descent, shortcut learning, distribution shift, data quality vs. quantity, hyperparameter search, baselines and learning curves, error analysis | `references/learning-and-generalization.md` |
+| Which architecture to choose (MLP / CNN / RNN / Transformer), residuals and normalization, generative models (GAN / VAE / diffusion), scaling laws and compute-optimal training, transfer learning | `references/deep-learning-and-scaling.md` |
+| What large models can and cannot do, pretraining and in-context learning, instruction tuning and RLHF, chain-of-thought, hallucination, long context, RAG, tool use and agents, when to fine-tune | `references/llms.md` |
+| Is this result credible, benchmark design and misuse, seeds and variance, data leakage, benchmark contamination, reproducibility checklists, how to read the experimental section of a paper | `references/evaluation-and-reproducibility.md` |
+| Exploration and exploitation, credit assignment, value functions and policy gradients, pitfalls of reward design, offline RL and sim-to-real, RLHF, when not to use RL | `references/rl-and-decision-making.md` |
+| Fairness definitions and impossibility theorems, sources of bias, interpretability, AI ethics guidelines, reward hacking and corrigibility, social risks of LLMs, environmental costs, governance frameworks | `references/ethics-fairness-safety.md` |
+| Automation paradox, trust calibration, human–AI complementarity, interaction design, generative AI's effect on productivity, the future of work, human–AI collaboration workflows | `references/human-ai-interaction.md` |
 
-## 知识底座：GIStudioNote
+## Knowledge base: GIStudioNote
 
-判断背后要有知识。GIStudioNote 是同系列的知识花园，有更深的讲解（概念、推导、案例）——
-[Think in AI 专区](https://notes.gistudio.xyz/think/think-in-ai) · [人工智能与 GeoAI](https://notes.gistudio.xyz/ai/index) · [大语言模型](https://notes.gistudio.xyz/ai/llm/index) · [表征学习](https://notes.gistudio.xyz/ai/genai/representation-learning/index) · [深度学习](https://notes.gistudio.xyz/dl/index) · [强化学习](https://notes.gistudio.xyz/rl/index)。
-遇到「这个词到底指什么」「这个式子怎么来」时，去那里读更深一层的讲解。
+Judgment needs knowledge behind it. GIStudioNote is the series' knowledge garden, with deeper explanations (concepts, derivations, case studies)—
+[Think in AI section](https://notes.gistudio.xyz/think/think-in-ai) · [Artificial intelligence and GeoAI](https://notes.gistudio.xyz/ai/index) · [Large language models](https://notes.gistudio.xyz/ai/llm/index) · [Representation learning](https://notes.gistudio.xyz/ai/genai/representation-learning/index) · [Deep learning](https://notes.gistudio.xyz/dl/index) · [Reinforcement learning](https://notes.gistudio.xyz/rl/index).
+When you hit “what does this term actually mean” or “where does this formula come from”, go there for a deeper explanation.
 
-注意：GIStudioNote 为个人维护的笔记，可能存在更新不及时、解释能力有限或错误；请谨慎使用，关键论点请回到原始文献自行求证。
+Note: GIStudioNote is personally maintained and may be outdated, limited in its explanations, or wrong; use it with caution and verify key claims against the original literature.
 
-## 维护：增删文献
+## Maintaining the references
 
-文献表不手改。增删走 `scripts/build_references.py`：`search` / `add`（三道闸：第一作者、年份、题目片段）→ `build`
-重新生成 `references.md` 与 `source-notes.md` → `check` 核对正文引用。要点和引用边界写在 `sources.json` 的 note / caveat 字段。
+Do not edit the reference list by hand. Add or remove through `scripts/build_references.py`: `search` / `add` (three gates: first author, year, title fragment) → `build` regenerates `references.md` and `source-notes.md` → `check` verifies in-text citations. Key points and citation boundaries live in the note / caveat fields of `sources.json`.
 
-## 自查清单
+## Self-check
 
-- [ ] 第一句是观点而不是背景？
-- [ ] 给问题定位了：哪类能力、哪个分布、哪种证据、优化什么目标、影响谁？
-- [ ] 每个有文献依据的判断都带引用？引用都在表里、写法合 APA？同作者同年的后缀写对了？
-- [ ] 证据强度标了（共识 / 争议 / 前沿 / 价值判断）？
-- [ ] 建议可操作？说了适用边界？
-- [ ] 没有复制原文、没有编数字？
-- [ ] 文末参考文献从 references.md 原样抄？
+- [ ] Is the first sentence a judgment rather than background?
+- [ ] Was the question located: which capability, which distribution, which evidence, what objective, who is affected?
+- [ ] Does every literature-backed judgment carry a citation? Are all citations in the list and formatted per APA? Are same-author same-year suffixes correct?
+- [ ] Is the strength of evidence labeled (consensus / contested / frontier / value judgment)?
+- [ ] Are recommendations actionable, with boundaries stated?
+- [ ] No copied text, no invented numbers?
+- [ ] Are end references copied verbatim from references.md?
